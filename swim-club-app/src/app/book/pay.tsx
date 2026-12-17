@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Alert, Button, Card, Field, Footer, Icon, StepHeader, Txt, useToast } from '@/components/ui';
 import { fmt, totals } from '@/lib/logic';
+import type { OrderError } from '@/lib/remote';
 import { useStore } from '@/lib/store';
 import { RADIUS, useTheme } from '@/lib/theme';
 
@@ -62,13 +63,23 @@ export default function Pay() {
     setBusy(false);
     if (!r.ok) {
       const er = r.error;
-      toast(er.code === 'CLASS_FULL' ? s.eFullNow : er.code === 'CHILD_ALREADY_BOOKED' ? s.eAlready(er.child)
-        : er.code === 'AGE_NOT_IN_GROUP' ? s.eAge : er.code === 'SIGN_IN_REQUIRED' ? s.eSignIn : s.ePayFailed, 'warning');
+      toast(orderErrorText(er), 'warning');
       if (er.code === 'CLASS_FULL') router.back();
       return;
     }
     router.replace('/book/success');
   };
+
+  function orderErrorText(er: OrderError) {
+    switch (er.code) {
+      case 'CLASS_FULL': return s.eFullNow;
+      case 'CHILD_ALREADY_BOOKED': return s.eAlready(er.child);
+      case 'AGE_NOT_IN_GROUP': return s.eAge;
+      case 'TOO_MANY_CHILDREN': return s.eTooMany(er.max);
+      case 'SIGN_IN_REQUIRED': return s.eSignIn;
+      default: return s.ePayFailed;
+    }
+  }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

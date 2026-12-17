@@ -57,6 +57,22 @@ The app uses the Supabase project **swim-club** (region eu-central-1).
   the review screen marks it and offers "Choose another time" with the child's details kept.
 - **No connection:** if Supabase can't be reached, the app falls back to sample seats on the device.
 
+## Security
+
+- **Sign-up only through the app:** the only sign-in method switched on in Supabase is anonymous sign-in (used by the
+  app). Email, phone and social sign-ins are off, so nobody can create a password account through the API.
+- **Data:** row-level security on every table. Visitors can read the class catalogue and seat counts only; a parent can
+  read their own orders, bookings and details, change only their reminders, name and phone, and book only through
+  `place_order` (which checks seats, ages and prices on the server, allows at most 6 children per family per season,
+  and rejects the same child twice). New tables are closed to the browser keys by default.
+- **Keys:** the app only holds the publishable key (meant to be public). Never put the secret key in the app, `.env`,
+  Vercel or GitHub.
+- **Website headers** (`vercel.json`): a Content Security Policy, no framing (clickjacking), no MIME sniffing.
+  The policy allows the hero's one inline script by its hash: after re-running `scripts/build-hero.mjs`, update the
+  `sha256-…` value in `vercel.json` or the 3D hero won't load.
+- **Still to do:** turn on CAPTCHA for sign-ins (Supabase → Authentication → Attack Protection) to stop bots creating
+  accounts in bulk; it needs a small change in the app to send the CAPTCHA token.
+
 ## Prototype limits
 
 - Payment is simulated: no money is charged. A real payment needs a provider (for example KNET or Stripe)

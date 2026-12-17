@@ -54,7 +54,7 @@ export async function fetchBookings(): Promise<Booking[] | null> {
 
 export type OrderError =
   | { code: 'CLASS_FULL'; classKey: string } | { code: 'CHILD_ALREADY_BOOKED'; child: string }
-  | { code: 'AGE_NOT_IN_GROUP' } | { code: 'SIGN_IN_REQUIRED' } | { code: 'PARENT_DETAILS_REQUIRED' } | { code: 'UNKNOWN'; message: string };
+  | { code: 'AGE_NOT_IN_GROUP' } | { code: 'TOO_MANY_CHILDREN'; max: number } | { code: 'SIGN_IN_REQUIRED' } | { code: 'PARENT_DETAILS_REQUIRED' } | { code: 'UNKNOWN'; message: string };
 
 /** Books the basket in one step. The database checks seats under a lock and computes prices and the family discount. */
 export async function placeOrder(cart: CartItem[]):
@@ -65,6 +65,7 @@ export async function placeOrder(cart: CartItem[]):
     const m = error.message ?? '';
     if (m.startsWith('CLASS_FULL:')) return { ok: false, error: { code: 'CLASS_FULL', classKey: m.slice('CLASS_FULL:'.length) } };
     if (m.startsWith('CHILD_ALREADY_BOOKED:')) return { ok: false, error: { code: 'CHILD_ALREADY_BOOKED', child: m.slice('CHILD_ALREADY_BOOKED:'.length) } };
+    if (m.startsWith('TOO_MANY_CHILDREN:')) return { ok: false, error: { code: 'TOO_MANY_CHILDREN', max: Number(m.slice('TOO_MANY_CHILDREN:'.length)) || 6 } };
     if (m.includes('AGE_NOT_IN_GROUP')) return { ok: false, error: { code: 'AGE_NOT_IN_GROUP' } };
     if (m.includes('SIGN_IN_REQUIRED')) return { ok: false, error: { code: 'SIGN_IN_REQUIRED' } };
     if (m.includes('PARENT_DETAILS_REQUIRED')) return { ok: false, error: { code: 'PARENT_DETAILS_REQUIRED' } };
