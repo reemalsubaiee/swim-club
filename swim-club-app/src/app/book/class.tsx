@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { FullBox, Ticket, altLabel } from '@/components/booking';
 import { Badge, Button, Footer, Icon, StepHeader, Txt, useToast } from '@/components/ui';
@@ -10,10 +10,18 @@ import { RADIUS, useTheme } from '@/lib/theme';
 
 export default function ChooseClass() {
   const { c } = useTheme(); const toast = useToast();
-  const { s, w, lang, draft: d, setDraft, setKids, taken } = useStore();
+  const { s, w, lang, mode, draft: d, setDraft, setKids, taken, refreshSeats } = useStore();
+  // Fetch fresh seat counts every time this screen opens, so parents see what other families just booked.
+  useFocusEffect(useCallback(() => { if (mode !== 'offline') refreshSeats(); }, [mode, refreshSeats]));
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const ys = useRef<Record<string, number>>({});
-  const scrollTo = (k: string) => setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, (ys.current[k] ?? 0) - 12), animated: true }), 60);
+  const scrollTo = (k: string, delay = 60) => setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, (ys.current[k] ?? 0) - 12), animated: true }), delay);
+  // Opened with a class already chosen (e.g. "Choose another time"): jump straight to the age groups and alternatives.
+  useEffect(() => {
+    if (d.period && d.shift && d.groups.length) scrollTo('group', 350);
+    // run once when the screen opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const n = d.groups.length;
   const ready = !!(d.period && d.shift && n);
@@ -65,7 +73,7 @@ export default function ChooseClass() {
         {season(d.season).periods.map(p => {
           const on = p.id === d.period;
           return (
-            <Selectable key={p.id} on={on} onPress={() => { setDraft({ ...d, period: p.id }); if (!d.shift) scrollTo('shift'); }}>
+            <Selectable key={p.id} on={on} label={`${loc(p, 'name', lang)}, ${range(p.start, p.end, lang)}, ${w.weeks(p.weeks)}`} onPress={() => { setDraft({ ...d, period: p.id }); if (!d.shift) scrollTo('shift'); }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 62 }}>
                 <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
                   {on ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.primary }} /> : null}
@@ -85,7 +93,7 @@ export default function ChooseClass() {
           {SHIFTS.map(x => {
             const on = x.id === d.shift;
             return (
-              <Selectable key={x.id} on={on} style={{ flex: 1 }} onPress={() => { setDraft({ ...d, shift: x.id }); if (!d.groups.length) scrollTo('group'); }}>
+              <Selectable key={x.id} on={on} style={{ flex: 1 }} label={`${loc(x, 'name', lang)}, ${loc(x, 'dayLabel', lang)} ${x.time}`} onPress={() => { setDraft({ ...d, shift: x.id }); if (!d.groups.length) scrollTo('group'); }}>
                 <View style={{ padding: 12, gap: 2, minHeight: 108 }}>
                   <View style={{ marginBottom: 6 }}><Icon name={x.icon} size={18} color={on ? c.primary : c.mutedFg} /></View>
                   <Txt w="600" size={14}>{loc(x, 'name', lang)}</Txt>
@@ -99,6 +107,7 @@ export default function ChooseClass() {
 
         <Question onY={setY} id="group" done={n > 0} num={4} title={s.ageGroups} />
         <Txt size={13} muted>{s.groupsHint}{d.period && d.shift ? '' : ` ${s.availHint}`}</Txt>
+        {mode !== 'offline' && d.period && d.shift ? <Badge label={s.liveSeats} variant="success" icon="check" /> : null}
         {GROUPS.map(g => (
           <View key={g.id} style={{ gap: 12 }}>
             <Ticket g={g} pick sel={d.groups.includes(g.id)} onPress={() => toggleGroup(g.id)} />
@@ -115,7 +124,7 @@ export default function ChooseClass() {
               <Txt w="600" size={17}>{fmt(total, lang)}</Txt>
             </View>
           )}
-        <Button size="lg" block label={n > 1 ? s.contN(w.groups(n)) : s.cont} iconRight="arrow" disabled={!ready || fullG.length > 0} onPress={next} />
+        <Button size="lg" block label={n > 1 ? s.contN(w.kids(n)) : s.cont} iconRight="arrow" disabled={!ready || fullG.length > 0} onPress={next} />
       </Footer>
     </View>
   );
@@ -133,10 +142,10 @@ function Question({ id, done, num, title, onY }: { id: string; done: boolean; nu
   );
 }
 
-function Selectable({ on, onPress, children, style }: { on: boolean; onPress: () => void; children: ReactNode; style?: object }) {
+function Selectable({ on, onPress, children, style, label }: { on: boolean; onPress: () => void; children: ReactNode; style?: object; label: string }) {
   const { c } = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }}
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ selected: on, checked: on }}
       style={({ pressed }) => [{ borderRadius: RADIUS, borderWidth: on ? 2 : 1, borderColor: on ? c.primary : c.border, backgroundColor: on ? c.accent : c.card, opacity: pressed ? 0.85 : 1 }, style]}>
       {children}
     </Pressable>

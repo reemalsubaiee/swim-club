@@ -29,11 +29,17 @@ export const endTime = (tm: string, mins: number) => {
 export const price = (gId: string, sId: string, pId: string) => group(gId).weekly * periodOf(sId, pId).weeks;
 export const childCount = (items: { child: string }[]) => new Set(items.map(i => i.child.trim().toLowerCase())).size;
 export const discRate = (n: number) => (n >= 3 ? 0.15 : n === 2 ? 0.1 : 0);
-export function totals(cart: CartItem[]) {
+/** Prices for the basket. The family discount counts every child the family has in the same season,
+ *  including children already booked earlier (`booked`), exactly like the server's place_order(). */
+export function totals(cart: CartItem[], booked: { child: string; season: string }[] = []) {
   const sub = cart.reduce((a, i) => a + i.price, 0);
-  const n = childCount(cart), r = discRate(n);
+  const seasons = new Set(cart.map(i => i.season));
+  const key = (n: string) => n.trim().toLowerCase();
+  const inCart = new Set(cart.map(i => key(i.child)));
+  const earlier = [...new Map(booked.filter(b => seasons.has(b.season) && !inCart.has(key(b.child))).map(b => [key(b.child), b.child.trim()])).values()];
+  const n = inCart.size + earlier.length, r = discRate(n);
   const d = Math.round(sub * r * 1000) / 1000;
-  return { sub, n, r, d, total: sub - d };
+  return { sub, n, r, d, total: sub - d, earlier };
 }
 
 /* ---------- capacity: CAP children per class; a full-season place uses a seat in both periods ---------- */
@@ -43,9 +49,16 @@ function sampleTaken(sId: string, pId: string, shId: string, gId: string) {
   let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return 2 + (h % 6);
 }
+/* Live seats from Supabase (seats left per class, already counting every parent's paid bookings).
+   When it is set, `taken` passed to spots() should be only this parent's unpaid basket. */
+let LIVE: Record<string, number> | null = null;
+export const setLiveAvailability = (m: Record<string, number> | null) => { LIVE = m; };
+export const hasLiveAvailability = () => LIVE !== null;
+
 export function spots(sId: string, pId: string, shId: string, gId: string, taken: CartItem[]): number {
   if (pId === 'full') return Math.min(spots(sId, 'p1', shId, gId, taken), spots(sId, 'p2', shId, gId, taken));
   const own = taken.filter(i => i.season === sId && i.shift === shId && i.group === gId && (i.period === pId || i.period === 'full')).length;
+  if (LIVE) return Math.max(0, (LIVE[`${sId}|${pId}|${shId}|${gId}`] ?? 0) - own);
   return Math.max(0, CAP - sampleTaken(sId, pId, shId, gId) - own);
 }
 export interface Alt { s: string; p: string; sh: string; n: number }
@@ -74,10 +87,14 @@ export function sessions(b: CartItem): Date[] {
   return out;
 }
 export const nextSession = (b: CartItem) => sessions(b).find(x => x > new Date()) ?? null;
+/** The next class, plus every child who swims at that same moment (siblings often share a time). */
 export function nextBooking(bookings: Booking[]) {
   let best: { b: Booking; d: Date } | null = null;
   for (const b of bookings) { const d = nextSession(b); if (d && (!best || d < best.d)) best = { b, d }; }
-  return best;
+  if (!best) return null;
+  const at = best.d.getTime();
+  const all = bookings.filter(b => nextSession(b)?.getTime() === at);
+  return { ...best, all };
 }
 export function daysUntil(d: Date) {
   const now = new Date();

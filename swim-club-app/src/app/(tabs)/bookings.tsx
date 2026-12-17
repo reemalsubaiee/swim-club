@@ -35,7 +35,8 @@ export default function Bookings() {
   const kidsN = new Set(bookings.map(b => b.child.toLowerCase())).size;
   const onToggle = async (id: string, k: 'eve' | 'hour') => {
     const r = await toggleReminder(id, k);
-    if (r.on && !r.allowed && notifSupported) toast(s.tNotifDenied, 'warning');
+    if (!r.saved) toast(s.tSaveFailed, 'warning');
+    else if (r.on && !r.allowed && notifSupported) toast(s.tNotifDenied, 'warning');
     else toast(r.on ? s.tRemOn : s.tRemOff, r.on ? 'success' : 'default');
   };
 
@@ -53,7 +54,7 @@ export default function Bookings() {
         return (
           <View style={{ backgroundColor: c.primary, borderRadius: 12, padding: 16, gap: 4 }}>
             <Txt w="500" size={12} color={c.primaryFg + 'CC'}>{s.nextClass}</Txt>
-            <Txt w="600" size={22} color={c.primaryFg}>{`${nb.b.child} · ${loc(g, 'name', lang)}`}</Txt>
+            <Txt w="600" size={22} color={c.primaryFg}>{nb.all.length > 1 ? nb.all.map(b => b.child).join(s.and) : `${nb.b.child} · ${loc(g, 'name', lang)}`}</Txt>
             <Txt w="500" color={c.primaryFg}>{`${fday(nb.d, lang)} · ${rng(sh.time, endTime(sh.time, g.mins))}`}</Txt>
             <View style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 10, height: 24, borderRadius: 999, backgroundColor: c.primaryFg, justifyContent: 'center' }}>
               <Txt w="600" size={12} color={c.primary}>{until(nb.d)}</Txt>
@@ -71,7 +72,7 @@ export default function Bookings() {
       <Button variant="ghost" icon="trash" label={s.clear} onPress={() => setConfirmOpen(true)} style={{ alignSelf: 'center' }} />
       <Dialog open={confirmOpen} title={s.clearTitle} desc={s.clearDesc} cancel={s.cancel} confirm={s.confirmClear}
         onCancel={() => setConfirmOpen(false)}
-        onConfirm={async () => { setConfirmOpen(false); await clearBookings(); toast(s.tCleared, 'success'); }} />
+        onConfirm={async () => { setConfirmOpen(false); const ok = await clearBookings(); toast(ok ? s.tCleared : s.tClearFailed, ok ? 'success' : 'warning'); }} />
     </ScrollView>
   );
 }

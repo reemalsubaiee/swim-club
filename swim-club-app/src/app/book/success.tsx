@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { Fragment } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Fragment, useState } from 'react';
+import { Linking, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Alert, Badge, Button, Card, Icon, Sep, Txt } from '@/components/ui';
 import { group, shift } from '@/lib/data';
@@ -10,8 +10,13 @@ import { useStore } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 export default function Success() {
-  const { c } = useTheme(); const insets = useSafeAreaInsets(); const { s, lang, lastOrder: o } = useStore();
+  const { c } = useTheme(); const insets = useSafeAreaInsets(); const { s, lang, lastOrder: o, enableReminders } = useStore();
+  const [askedAgain, setAskedAgain] = useState(false);
   const leave = (to: '/' | '/bookings') => { router.dismissAll(); router.navigate(to); };
+  const turnOn = async () => {
+    const ok = await enableReminders();
+    if (!ok) { if (askedAgain) Linking.openSettings().catch(() => {}); setAskedAgain(true); }
+  };
   if (!o) return null;
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1, backgroundColor: c.background }} contentContainerStyle={{ paddingTop: insets.top + 36, paddingHorizontal: 16, paddingBottom: insets.bottom + 24, gap: 12 }}>
@@ -40,7 +45,13 @@ export default function Success() {
           );
         })}
       </Card>
-      <Alert variant="accent" icon="bell" title={s.remindersTitle} desc={notifSupported ? s.remindersOn : `${s.remindersOn} ${s.remindersOnWeb}`} />
+      {!notifSupported ? <Alert variant="accent" icon="bell" title={s.remindersWebTitle} desc={s.remindersOnWeb} />
+        : o.reminders ? <Alert variant="success" icon="bell" title={s.remindersTitle} desc={s.remindersOn} />
+        : (
+          <Alert variant="warning" icon="bell" title={s.remOffTitle} desc={s.remOffDesc}>
+            <Button size="sm" label={askedAgain ? s.openSettings : s.turnOnRem} onPress={turnOn} />
+          </Alert>
+        )}
       <Button size="lg" block label={s.seeBookings} onPress={() => leave('/bookings')} />
       <Button size="lg" block variant="outline" label={s.backHome} onPress={() => leave('/')} />
     </ScrollView>

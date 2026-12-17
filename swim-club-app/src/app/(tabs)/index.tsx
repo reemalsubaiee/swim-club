@@ -13,7 +13,7 @@ import { RADIUS, useTheme } from '@/lib/theme';
 export default function Home() {
   const { c, dark } = useTheme(); const insets = useSafeAreaInsets();
   const { s, w, lang, setLang, rtl, cart, bookings, startDraft } = useStore();
-  const nb = nextBooking(bookings); const tt = totals(cart);
+  const nb = nextBooking(bookings); const tt = totals(cart, bookings);
   const book = (opts: { season?: string; group?: string } = {}) => { startDraft(opts); router.push('/book/class'); };
   const until = (d: Date) => { const n = daysUntil(d); return n <= 0 ? s.today : n === 1 ? s.tomorrow : s.inDays(n); };
 
@@ -65,8 +65,8 @@ export default function Home() {
         ) : null}
         {nb ? (
           <RowCard primary icon="bell" small={`${s.nextClass} · ${until(nb.d)}`}
-            title={`${nb.b.child} · ${fday(nb.d, lang)}${comma(lang)} ${shift(nb.b.shift).time}`}
-            sub={`${loc(group(nb.b.group), 'name', lang)} · ${loc(group(nb.b.group), 'pool', lang)}`} onPress={() => router.navigate('/bookings')} />
+            title={`${nb.all.map(b => b.child).join(s.and)} · ${fday(nb.d, lang)}${comma(lang)} ${shift(nb.b.shift).time}`}
+            sub={[...new Set(nb.all.map(b => `${loc(group(b.group), 'name', lang)} · ${loc(group(b.group), 'pool', lang)}`))].join('  |  ')} onPress={() => router.navigate('/bookings')} />
         ) : null}
 
         <View style={{ gap: 10, marginTop: cart.length || nb ? 12 : 0 }}>

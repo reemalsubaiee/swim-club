@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import {
   ArrowRight, Bell, BookOpen, Calendar, CalendarPlus, Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock,
-  CreditCard, House, Info, Lock, MapPin, Minus, Moon, Plus, ShieldCheck, Snowflake, Sparkles, Sprout, Star, Sun, Trash2,
+  CreditCard, House, Info, Lock, MapPin, Minus, Moon, Phone, Plus, ShieldCheck, Snowflake, Sparkles, Sprout, Star, Sun, Trash2,
   Users, Waves, X, type LucideIcon,
 } from 'lucide-react-native';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
@@ -33,7 +33,7 @@ export function Txt({ children, w = '400', size = 15, color, muted, center, line
 const ICONS = {
   arrow: ArrowRight, back: ChevronLeft, chev: ChevronRight, bell: Bell, book: BookOpen, cal: Calendar, calPlus: CalendarPlus,
   check: Check, checkCircle: CircleCheck, alert: CircleAlert, clock: Clock, card: CreditCard, home: House, info: Info, lock: Lock,
-  pin: MapPin, minus: Minus, moon: Moon, plus: Plus, shield: ShieldCheck, snow: Snowflake, sparkles: Sparkles, sprout: Sprout,
+  pin: MapPin, minus: Minus, moon: Moon, phone: Phone, plus: Plus, shield: ShieldCheck, snow: Snowflake, sparkles: Sparkles, sprout: Sprout,
   star: Star, sun: Sun, trash: Trash2, users: Users, wave: Waves, x: X,
 } satisfies Record<string, LucideIcon>;
 export type IconKey = keyof typeof ICONS;
@@ -136,7 +136,7 @@ export function Alert({ variant = 'default', icon = 'info', title, desc, childre
 /* ---------- Field (Label + Input + error) ---------- */
 export function Field({ label, value, onChangeText, placeholder, error, keyboardType, icon, ltr, autoComplete, maxLength }: {
   label: string; value: string; onChangeText: (v: string) => void; placeholder?: string; error?: string;
-  keyboardType?: KeyboardTypeOptions; icon?: IconKey; ltr?: boolean; autoComplete?: 'name' | 'cc-number' | 'cc-exp' | 'cc-csc' | 'off'; maxLength?: number;
+  keyboardType?: KeyboardTypeOptions; icon?: IconKey; ltr?: boolean; autoComplete?: 'name' | 'tel' | 'cc-number' | 'cc-exp' | 'cc-csc' | 'off'; maxLength?: number;
 }) {
   const { c } = useTheme(); const { lang, rtl } = useStore();
   const [focus, setFocus] = useState(false);
@@ -162,9 +162,12 @@ export function Field({ label, value, onChangeText, placeholder, error, keyboard
 export function SwitchRow({ label, value, onChange }: { label: string; value: boolean; onChange: () => void }) {
   const { c } = useTheme();
   return (
-    <Pressable onPress={onChange} accessibilityRole="switch" accessibilityState={{ checked: value }} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, gap: 12 }}>
+    <Pressable onPress={onChange} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, gap: 12 }}>
       <View style={{ flex: 1 }}><Txt size={14}>{label}</Txt></View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ false: c.input, true: c.primary }} thumbColor="#FFFFFF" ios_backgroundColor={c.input} />
+      {/* the whole row is the switch for screen readers; hide the inner control so it isn't announced twice */}
+      <View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Switch value={value} onValueChange={onChange} trackColor={{ false: c.input, true: c.primary }} thumbColor="#FFFFFF" ios_backgroundColor={c.input} />
+      </View>
     </Pressable>
   );
 }
