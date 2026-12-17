@@ -10,9 +10,10 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Platform, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { BubbleLoader } from '@/components/BubbleLoader';
 import { ToastProvider } from '@/components/ui';
 import { StoreProvider, useStore } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -24,30 +25,36 @@ export default function RootLayout() {
     Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold,
     IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold, IBMPlexSansArabic_700Bold,
   });
-  useEffect(() => { if (loaded || error) SplashScreen.hideAsync().catch(() => {}); }, [loaded, error]);
-  if (!loaded && !error) return null;
+  // the bubble loader needs no fonts, so it replaces the native splash straight away
+  useEffect(() => { SplashScreen.hideAsync().catch(() => {}); }, []);
   return (
     <SafeAreaProvider>
       <StoreProvider>
         <WebFrame>
-          <Shell />
+          <Shell fontsReady={loaded || !!error} />
         </WebFrame>
       </StoreProvider>
     </SafeAreaProvider>
   );
 }
 
-function Shell() {
-  const { c, dark } = useTheme(); const { rtl, ready } = useStore();
-  if (!ready) return <View style={{ flex: 1, backgroundColor: c.background }} />;
+/* Shows the bubble loader until fonts and the parent's saved data are in, then fades it out over the app. */
+function Shell({ fontsReady }: { fontsReady: boolean }) {
+  const { c, dark } = useTheme(); const { rtl, ready, s } = useStore();
+  const [loaderGone, setLoaderGone] = useState(false);
+  const hideLoader = useCallback(() => setLoaderGone(true), []);
+  const appReady = fontsReady && ready;
   return (
     <View style={{ flex: 1, backgroundColor: c.background, direction: rtl ? 'rtl' : 'ltr' }}>
-      <ToastProvider>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="book" />
-        </Stack>
-      </ToastProvider>
+      {appReady && (
+        <ToastProvider>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.background } }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="book" />
+          </Stack>
+        </ToastProvider>
+      )}
+      {!loaderGone && <BubbleLoader done={appReady} label={s.loading} onHidden={hideLoader} />}
       <StatusBar style={dark ? 'light' : 'dark'} />
     </View>
   );
