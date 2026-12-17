@@ -117,6 +117,11 @@ function useStoreValue() {
     if (m === 'seats-only') return { ok: false, error: { code: 'SIGN_IN_REQUIRED' } };
     setParent(who); AsyncStorage.setItem('sc_parent', JSON.stringify(who)).catch(() => {});
     if (m === 'online') {
+      // make sure this browser's private account still exists before saving anything (recovers a stale login)
+      const session = await ensureSession();
+      if (!session.ok) {
+        return { ok: false, error: session.reason === 'anonymous_disabled' ? { code: 'SIGN_IN_REQUIRED' } : { code: 'UNKNOWN', message: session.reason } };
+      }
       if (!(await saveParent(who).catch(() => false))) return { ok: false, error: { code: 'UNKNOWN', message: 'parent' } };
       const r = await placeOrder(cart);
       if (!r.ok) { await refreshSeats(); return r; }

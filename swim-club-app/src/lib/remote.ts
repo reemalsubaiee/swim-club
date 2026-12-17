@@ -11,7 +11,14 @@ export async function ensureSession(): Promise<SessionResult> {
   if (!supabaseConfigured) return { ok: false, reason: 'not_configured' };
   try {
     const { data } = await supabase.auth.getSession();
-    if (data.session) return { ok: true };
+    if (data.session) {
+      // Check the saved login still belongs to a real account (it may have been deleted or revoked).
+      const { error } = await supabase.auth.getUser();
+      if (!error) return { ok: true };
+      const gone = typeof error.status === 'number' && error.status >= 400 && error.status < 500;
+      if (!gone) return { ok: true }; // just a network hiccup: keep the saved login
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {}); // forget it and start a fresh private account
+    }
     const { error } = await supabase.auth.signInAnonymously();
     if (!error) return { ok: true };
     return { ok: false, reason: /anonymous/i.test(error.message) ? 'anonymous_disabled' : 'offline' };
