@@ -1,0 +1,18 @@
+# Environment files hold secrets (API keys, tokens, passwords): never commit them.
+# Applies to every folder in this repo. Keep a secret-free .env.example to show which keys are needed.
+.env
+.env.*
+*.env
+!.env.example
+!.env.sample
+
+# Other secret material
+*.pem
+*.key
+*.p12
+credentials.json
+.claude/settings.local.json
+
+# Dependencies and local tool state
+node_modules/
+.expo/
