@@ -1,0 +1,132 @@
+import { CAP, type Lang } from './data';
+import { rng } from './range';
+
+/* Arabic counted nouns: 1, 2 (dual), 3–10 (plural), 11+ (singular accusative) */
+const arN = (n: number, one: string, two: string, few: string, many: string) =>
+  n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+
+export const words = (lang: Lang) => {
+  const ar = lang === 'ar';
+  return {
+    kids: (n: number) => ar ? arN(n, 'طفل واحد', 'طفلان', 'أطفال', 'طفلًا') : `${n} ${n === 1 ? 'child' : 'children'}`,
+    classes: (n: number) => ar ? arN(n, 'حصة واحدة', 'حصتان', 'حصص', 'حصة') : `${n} class${n === 1 ? '' : 'es'}`,
+    weeks: (n: number) => ar ? arN(n, 'أسبوع واحد', 'أسبوعان', 'أسابيع', 'أسبوعًا') : `${n} week${n === 1 ? '' : 's'}`,
+    groups: (n: number) => ar ? arN(n, 'مجموعة واحدة', 'مجموعتان', 'مجموعات', 'مجموعة') : `${n} group${n === 1 ? '' : 's'}`,
+    spots: (n: number) => ar
+      ? (n === 1 ? 'مكان واحد متبقٍ' : n === 2 ? 'مكانان متبقيان' : n <= 10 ? `${n} أماكن متبقية` : `${n} مكانًا متبقيًا`)
+      : `${n} spot${n === 1 ? '' : 's'} left`,
+    years: (n: number) => ar ? (n >= 3 && n <= 10 ? 'سنوات' : 'سنة') : 'years old',
+    mins: (n: number) => ar ? `${n} دقيقة` : `${n} min`,
+  };
+};
+
+const en = {
+  eyebrow: 'Booking open · 2027 seasons', heroTitle: 'Make a splash\nthis season', heroSub: 'Small groups and qualified coaches for ages 3 to 17.',
+  bookClass: 'Book a class', seeClasses: 'See classes', langLabel: 'Switch to Arabic', bellLabel: 'My bookings and reminders',
+  unfinished: 'Unfinished booking', seasons: 'Swimming seasons', tapToBook: 'Tap to book', byAge: 'Classes by age', seeAll: 'See all',
+  famTitle: 'Family discount', famRule: '2 children 10% off · 3 or more 15% off', nextClass: 'Next class',
+  classesTitle: 'Our classes', classesSub: 'One group for each age. Tap a class to book it.',
+  avail: (n: number) => `${n} of ${CAP} spots left`, fullTag: `Full · ${CAP}/${CAP} booked`, availHint: 'Choose a period and time to see free spots.',
+  fullTitle: (g: string) => `${g} is full`, fullMsg: (when: string) => `No spots for ${when}. Children can't be enrolled in this class.`,
+  availInstead: 'Available instead:', noAlt: 'No other class for this age group has space right now.', left: (n: number) => `${n} left`,
+  tMoved: (x: string) => `Moved to ${x}`, tFullPick: (g: string) => `${g} is full at this time. See the options below.`,
+  hNoRoom: (g: string, s: string) => `Not enough space in ${g}: ${s}`, tNoRoom: (g: string) => `No more space in ${g} at this time`,
+  perWeek: '/ week', ages: (a: number, b: number) => `Ages ${rng(a, b)}`, agesLower: (a: number, b: number) => `ages ${rng(a, b)}`,
+  stepOf: (n: number, s: string) => `Step ${n} of 4 · ${s}`, goBack: 'Go back',
+  pickTitle: 'Choose a class', season: 'Season', period: 'Period', time: 'Time', ageGroups: 'Age groups',
+  groupsHint: 'Tap a group for each child. You can choose more than one.', pickHint: 'Choose a period, a time and at least one age group',
+  and: ' and ', fullAt: (names: string) => `${names} is full at that time. Try another time.`, cont: 'Continue', contN: (g: string) => `Continue with ${g}`,
+  childTitle: "Who's swimming?", childN: (i: number) => `Child ${i}`, removeChild: (i: number) => `Remove child ${i}`, firstName: 'First name', eg: 'e.g.',
+  age: 'Age', younger: 'Younger', older: 'Older', thisChild: 'This child', yourKids: 'Your children',
+  fitOkTitle: 'Right group', fitOk: (g: string, a: number) => `${g} fits age ${a}.`, fitBadTitle: 'Different group needed',
+  fitBad: (nm: string, a: number, g: string, lo: number, hi: number) => `${nm} is ${a}. ${g} is for ages ${rng(lo, hi)}.`,
+  switchTo: (g: string, lo: number, hi: number) => `Switch to ${g} (ages ${rng(lo, hi)})`, anotherSame: 'Another child in the same group?',
+  hCheckAge: 'Check the age group for each child', hNameEach: 'Add a first name for each child', hDiffNames: 'Each child needs a different name',
+  addOne: 'Add to booking', addN: (k: string) => `Add ${k} to booking`,
+  reviewTitle: 'Your booking', emptyCart: 'No children added yet', emptyCartSub: 'Choose a class to start your booking.', chooseClass: 'Choose a class',
+  ageShort: (n: number) => `age ${n}`, remove: (n: string) => `Remove ${n}`, addAnother: 'Add another child',
+  applied: (p: number) => `−${p}% applied`, notYet: 'Not yet', child: 'child', children: 'children', twoKids: 'children', fullPrice: 'Full price',
+  off: (p: number) => `${p}% off`, disc1: 'Add a 2nd child and save 10% on everything.', disc2: 'Family discount applied. Add a 3rd child to save 15%.',
+  disc3: 'Best family price unlocked: 15% off everything.', subtotal: 'Subtotal', famDisc: (p: number) => `Family discount (${p}%)`, total: 'Total',
+  toPay: 'Continue to payment', payTitle: 'Payment', totalToPay: 'Total to pay', youSave: (x: string) => `you save ${x}`, cardDetails: 'Card details',
+  nameOnCard: 'Name on card', fullName: 'Full name', cardNum: 'Card number', expiry: 'Expiry', cvc: 'CVC', secure: 'Secure payment',
+  demo: 'This is a design prototype. No real money is charged.', payBtn: (x: string) => `Pay ${x}`, processing: 'Processing payment…',
+  eName: 'Enter the name shown on the card', eNum: 'Card number looks too short', eExp: 'Use MM/YY', eExpired: 'This card has expired',
+  eCvc: '3 digits on the back', checkFields: 'Please check the highlighted fields',
+  paidTitle: 'Payment successful', paid: (x: string) => `${x} paid`, ref: 'Booking ref', saved: (x: string) => `saved ${x}`, firstClass: 'First class',
+  remindersTitle: 'Reminders are on', remindersOn: "We'll remind you the evening before each class.", remindersOnWeb: 'Install the app on your phone to get reminder notifications.',
+  seeBookings: 'See bookings & reminders', backHome: 'Back to home',
+  bookingsTitle: 'My bookings', bookingsSub: "Your children's classes and reminders", noBookings: 'No bookings yet',
+  noBookingsSub: "Once you pay, your children's classes and reminders show up here.", paidTag: 'Paid', minClass: (m: number) => `${m} min class`,
+  nextAt: (d: string) => `Next class: ${d}`, seasonDone: 'Season finished', reminders: 'Reminders', remEve: 'Evening before, 7:00 pm',
+  remHour: '1 hour before class', reminderAt: (x: string) => `Reminder: ${x}`, remOff: 'Reminders are off for this class',
+  hourBefore: '1 hour before', pm7: '7:00 pm', bringTitle: 'What to bring', clear: 'Clear demo bookings',
+  clearTitle: 'Clear all demo bookings?', clearDesc: "This removes every booking and reminder saved on this phone. This can't be undone.",
+  cancel: 'Cancel', confirmClear: 'Clear bookings', tabHome: 'Home', tabClasses: 'Classes', tabBookings: 'My bookings',
+  tFull: (g: string) => `${g} is full at that time`, tSwitched: (g: string) => `Switched to ${g}`,
+  tAlready: (n: string, s: string) => `${n} is already in this booking for ${s}`, t15: '15% family discount unlocked!', t10: '10% family discount unlocked!',
+  tAddedN: (k: string) => `${k} added`, tAdded1: 'Child added', tRemoved: (n: string) => `${n} removed`, tRemOn: 'Reminder on', tRemOff: 'Reminder off',
+  tCleared: 'Demo bookings cleared', tNotifDenied: 'Notifications are off for Swim Club in your phone settings',
+  today: 'Today', tomorrow: 'Tomorrow', inDays: (n: number) => `In ${n} days`,
+  notifTitle: (child: string, g: string) => `${child} has swimming (${g})`, notifEve: (time: string) => `Tomorrow at ${time}. Pack swimsuit, cap, goggles and towel.`,
+  notifHour: (time: string) => `Class starts at ${time}, in 1 hour.`,
+  steps: ['Class', 'Child', 'Review', 'Pay'], names: ['Sara', 'Omar', 'Lulwa', 'Yousef'],
+};
+
+type Dict = typeof en;
+
+const ar: Dict = {
+  eyebrow: 'الحجز مفتوح · مواسم 2027', heroTitle: 'انطلق في الماء\nهذا الموسم', heroSub: 'مجموعات صغيرة ومدربون مؤهلون للأعمار من 3 إلى 17.',
+  bookClass: 'احجز حصة', seeClasses: 'عرض الحصص', langLabel: 'التبديل إلى الإنجليزية', bellLabel: 'حجوزاتي والتذكيرات',
+  unfinished: 'حجز غير مكتمل', seasons: 'مواسم السباحة', tapToBook: 'اضغط للحجز', byAge: 'الحصص حسب العمر', seeAll: 'عرض الكل',
+  famTitle: 'خصم العائلة', famRule: 'طفلان: خصم 10% · 3 أطفال أو أكثر: خصم 15%', nextClass: 'الحصة القادمة',
+  classesTitle: 'حصصنا', classesSub: 'مجموعة لكل عمر. اضغط على الحصة لحجزها.',
+  avail: (n) => `${n} من ${CAP} أماكن متاحة`, fullTag: `مكتمل · ${CAP}/${CAP}`, availHint: 'اختر الفترة والوقت لرؤية الأماكن المتاحة.',
+  fullTitle: (g) => `مجموعة ${g} مكتملة`, fullMsg: (when) => `لا توجد أماكن في ${when}. لا يمكن تسجيل الأطفال في هذه الحصة.`,
+  availInstead: 'متاح بدلًا من ذلك:', noAlt: 'لا توجد حصة أخرى متاحة لهذه الفئة العمرية حاليًا.', left: (n) => `متاح: ${n}`,
+  tMoved: (x) => `تم الانتقال إلى ${x}`, tFullPick: (g) => `مجموعة ${g} مكتملة في هذا الوقت. اطّلع على الخيارات أدناه.`,
+  hNoRoom: (g, s) => `لا يوجد مكان كافٍ في ${g}: ${s}`, tNoRoom: (g) => `لا يوجد مكان إضافي في ${g} في هذا الوقت`,
+  perWeek: '/ أسبوع', ages: (a, b) => `الأعمار ${rng(a, b)}`, agesLower: (a, b) => `الأعمار ${rng(a, b)}`,
+  stepOf: (n, s) => `الخطوة ${n} من 4 · ${s}`, goBack: 'رجوع',
+  pickTitle: 'اختر الحصة', season: 'الموسم', period: 'الفترة', time: 'الوقت', ageGroups: 'الفئات العمرية',
+  groupsHint: 'اختر مجموعة لكل طفل. يمكنك اختيار أكثر من مجموعة.', pickHint: 'اختر الفترة والوقت وفئة عمرية واحدة على الأقل',
+  and: ' و', fullAt: (names) => `${names}: مكتملة في هذا الوقت. جرّب وقتًا آخر.`, cont: 'متابعة', contN: (g) => `متابعة (${g})`,
+  childTitle: 'من سيسبح؟', childN: (i) => `الطفل ${i}`, removeChild: (i) => `إزالة الطفل ${i}`, firstName: 'الاسم الأول', eg: 'مثال:',
+  age: 'العمر', younger: 'أصغر', older: 'أكبر', thisChild: 'هذا الطفل', yourKids: 'أطفالك',
+  fitOkTitle: 'المجموعة مناسبة', fitOk: (g, a) => `${g} مناسبة لعمر ${a}.`, fitBadTitle: 'يلزم اختيار مجموعة أخرى',
+  fitBad: (nm, a, g, lo, hi) => `عمر ${nm} ${a}. مجموعة ${g} للأعمار ${rng(lo, hi)}.`,
+  switchTo: (g, lo, hi) => `انتقل إلى ${g} (${rng(lo, hi)})`, anotherSame: 'طفل آخر في نفس المجموعة؟',
+  hCheckAge: 'تحقّق من الفئة العمرية لكل طفل', hNameEach: 'أضف الاسم الأول لكل طفل', hDiffNames: 'يجب أن يكون لكل طفل اسم مختلف',
+  addOne: 'أضف إلى الحجز', addN: (k) => `أضف ${k} إلى الحجز`,
+  reviewTitle: 'حجزك', emptyCart: 'لم تتم إضافة أطفال بعد', emptyCartSub: 'اختر حصة لبدء الحجز.', chooseClass: 'اختر حصة',
+  ageShort: (n) => `العمر ${n}`, remove: (n) => `إزالة ${n}`, addAnother: 'أضف طفلًا آخر',
+  applied: (p) => `تم تطبيق خصم ${p}%`, notYet: 'ليس بعد', child: 'طفل', children: 'أطفال', twoKids: 'طفلان', fullPrice: 'السعر الكامل',
+  off: (p) => `خصم ${p}%`, disc1: 'أضف طفلًا ثانيًا ووفّر 10% على الكل.', disc2: 'تم تطبيق خصم العائلة. أضف طفلًا ثالثًا لتوفير 15%.',
+  disc3: 'حصلت على أفضل سعر عائلي: خصم 15% على الكل.', subtotal: 'المجموع الفرعي', famDisc: (p) => `خصم العائلة (${p}%)`, total: 'الإجمالي',
+  toPay: 'المتابعة إلى الدفع', payTitle: 'الدفع', totalToPay: 'المبلغ المطلوب', youSave: (x) => `توفّر ${x}`, cardDetails: 'بيانات البطاقة',
+  nameOnCard: 'الاسم على البطاقة', fullName: 'الاسم الكامل', cardNum: 'رقم البطاقة', expiry: 'تاريخ الانتهاء', cvc: 'رمز الأمان', secure: 'دفع آمن',
+  demo: 'هذا نموذج تصميم أولي، ولا يتم خصم أي مبلغ حقيقي.', payBtn: (x) => `ادفع ${x}`, processing: 'جارٍ معالجة الدفع…',
+  eName: 'أدخل الاسم كما هو على البطاقة', eNum: 'رقم البطاقة قصير جدًا', eExp: 'استخدم الصيغة MM/YY', eExpired: 'انتهت صلاحية هذه البطاقة',
+  eCvc: '3 أرقام على ظهر البطاقة', checkFields: 'يرجى مراجعة الحقول المحددة',
+  paidTitle: 'تم الدفع بنجاح', paid: (x) => `تم دفع ${x}`, ref: 'رقم الحجز', saved: (x) => `وفّرت ${x}`, firstClass: 'أول حصة',
+  remindersTitle: 'التذكيرات مفعّلة', remindersOn: 'سنذكّرك مساء اليوم السابق لكل حصة.', remindersOnWeb: 'ثبّت التطبيق على هاتفك لتصلك إشعارات التذكير.',
+  seeBookings: 'عرض الحجوزات والتذكيرات', backHome: 'العودة إلى الرئيسية',
+  bookingsTitle: 'حجوزاتي', bookingsSub: 'حصص أطفالك والتذكيرات', noBookings: 'لا توجد حجوزات بعد',
+  noBookingsSub: 'بعد الدفع، ستظهر هنا حصص أطفالك والتذكيرات.', paidTag: 'مدفوع', minClass: (m) => `حصة مدتها ${m} دقيقة`,
+  nextAt: (d) => `الحصة القادمة: ${d}`, seasonDone: 'انتهى الموسم', reminders: 'التذكيرات', remEve: 'مساء اليوم السابق، 7:00 مساءً',
+  remHour: 'قبل الحصة بساعة', reminderAt: (x) => `التذكير: ${x}`, remOff: 'التذكيرات متوقفة لهذه الحصة',
+  hourBefore: 'قبل الحصة بساعة', pm7: '7:00 مساءً', bringTitle: 'ماذا تحضر', clear: 'حذف الحجوزات التجريبية',
+  clearTitle: 'حذف كل الحجوزات التجريبية؟', clearDesc: 'سيؤدي هذا إلى حذف كل الحجوزات والتذكيرات المحفوظة على هذا الهاتف. لا يمكن التراجع عن ذلك.',
+  cancel: 'إلغاء', confirmClear: 'حذف الحجوزات', tabHome: 'الرئيسية', tabClasses: 'الحصص', tabBookings: 'حجوزاتي',
+  tFull: (g) => `${g} مكتملة في هذا الوقت`, tSwitched: (g) => `تم النقل إلى ${g}`,
+  tAlready: (n, s) => `${n} موجود بالفعل في هذا الحجز لموسم ${s}`, t15: 'حصلت على خصم العائلة 15%!', t10: 'حصلت على خصم العائلة 10%!',
+  tAddedN: (k) => `تمت إضافة ${k}`, tAdded1: 'تمت إضافة الطفل', tRemoved: (n) => `تمت إزالة ${n}`, tRemOn: 'تم تفعيل التذكير', tRemOff: 'تم إيقاف التذكير',
+  tCleared: 'تم حذف الحجوزات التجريبية', tNotifDenied: 'الإشعارات متوقفة لنادي السباحة في إعدادات هاتفك',
+  today: 'اليوم', tomorrow: 'غدًا', inDays: (n) => n === 2 ? 'بعد يومين' : n <= 10 ? `بعد ${n} أيام` : `بعد ${n} يومًا`,
+  notifTitle: (child, g) => `لدى ${child} حصة سباحة (${g})`, notifEve: (time) => `غدًا الساعة ${time}. جهّز ملابس السباحة والقبعة والنظارة والمنشفة.`,
+  notifHour: (time) => `تبدأ الحصة الساعة ${time}، بعد ساعة.`,
+  steps: ['الحصة', 'الطفل', 'المراجعة', 'الدفع'], names: ['سارة', 'عمر', 'لولوة', 'يوسف'],
+};
+
+export const STRINGS: Record<Lang, Dict> = { en, ar };
+export type Strings = Dict;

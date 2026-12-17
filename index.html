@@ -1,0 +1,1644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Swim Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a phone app (iPhone 17 Pro frame on desktop) built on the shadcn/ui design system:
+   HSL tokens, 0.75rem radius, Geist type, Lucide icons, card / button / badge / tabs / switch / alert / dialog / sonner patterns. */
+:root{
+  --background:210 40% 98%; --foreground:222 47% 11%;
+  --card:0 0% 100%; --card-foreground:222 47% 11%;
+  --popover:0 0% 100%; --popover-foreground:222 47% 11%;
+  --primary:199 89% 36%; --primary-foreground:0 0% 100%;
+  --secondary:210 40% 94%; --secondary-foreground:222 47% 15%;
+  --muted:210 40% 95%; --muted-foreground:215 16% 44%;
+  --accent:199 90% 95%; --accent-foreground:199 89% 26%;
+  --destructive:0 72% 48%; --destructive-foreground:0 0% 100%;
+  --success:152 62% 32%; --success-soft:152 60% 94%;
+  --warning:28 90% 38%; --warning-soft:38 100% 94%;
+  --border:214 32% 89%; --input:214 32% 86%; --ring:199 89% 46%;
+  --page:220 16% 88%; --bezel:220 10% 12%;
+  --radius:0.75rem;
+  --font-sans:'Geist'; --font-mono:'Geist Mono';
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --background:222 47% 6%; --foreground:210 40% 98%;
+  --card:222 40% 9%; --card-foreground:210 40% 98%;
+  --popover:222 40% 10%; --popover-foreground:210 40% 98%;
+  --primary:199 89% 55%; --primary-foreground:222 47% 8%;
+  --secondary:217 33% 16%; --secondary-foreground:210 40% 96%;
+  --muted:217 33% 14%; --muted-foreground:215 20% 66%;
+  --accent:199 60% 16%; --accent-foreground:199 90% 80%;
+  --destructive:0 70% 58%; --destructive-foreground:0 0% 100%;
+  --success:152 55% 48%; --success-soft:152 40% 13%;
+  --warning:35 92% 58%; --warning-soft:35 60% 13%;
+  --border:217 33% 18%; --input:217 33% 22%; --ring:199 89% 55%;
+  --page:222 30% 3%; --bezel:220 8% 20%;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --background:222 47% 6%; --foreground:210 40% 98%;
+  --card:222 40% 9%; --card-foreground:210 40% 98%;
+  --popover:222 40% 10%; --popover-foreground:210 40% 98%;
+  --primary:199 89% 55%; --primary-foreground:222 47% 8%;
+  --secondary:217 33% 16%; --secondary-foreground:210 40% 96%;
+  --muted:217 33% 14%; --muted-foreground:215 20% 66%;
+  --accent:199 60% 16%; --accent-foreground:199 90% 80%;
+  --destructive:0 70% 58%; --destructive-foreground:0 0% 100%;
+  --success:152 55% 48%; --success-soft:152 40% 13%;
+  --warning:35 92% 58%; --warning-soft:35 60% 13%;
+  --border:217 33% 18%; --input:217 33% 22%; --ring:199 89% 55%;
+  --page:222 30% 3%; --bezel:220 8% 20%;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;border-color:hsl(var(--border))}
+html,body{height:100%;margin:0}
+body{background:hsl(var(--page));color:hsl(var(--foreground));font-family:var(--font-sans),system-ui,sans-serif;display:flex;align-items:center;justify-content:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-0.02em;line-height:1.15;text-wrap:balance}
+:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:var(--font-mono),ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+
+/* ---------- device frame ---------- */
+.device{width:100%;height:100%}
+.app{position:relative;width:100%;height:100%;overflow:hidden;background:hsl(var(--background));font-family:var(--font-sans),system-ui,sans-serif;font-size:15px;line-height:1.45;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+.app[dir="rtl"]{--font-sans:'IBM Plex Sans Arabic','Geist'}
+.app[dir="rtl"] svg.i.dir{transform:scaleX(-1)}
+.app[dir="rtl"] .field[inputmode="numeric"]{direction:ltr;text-align:right}
+.app[dir="rtl"] h1,.app[dir="rtl"] h2,.app[dir="rtl"] h3{letter-spacing:0}
+.sbar,.home-ind{display:none}
+@media (min-width:520px){
+  body{overflow:hidden}
+  .device{flex:none;width:422px;height:894px;border-radius:64px;padding:10px;background:hsl(var(--bezel));box-shadow:0 40px 80px -30px rgba(0,0,0,.55),inset 0 0 0 2px hsl(var(--bezel) / .6),inset 0 0 0 5px #0b0c0e;transform-origin:center}
+  .app{width:402px;height:874px;border-radius:55px;--sat:62px;--sab:34px}
+  .sbar{display:flex;position:absolute;top:0;left:0;right:0;height:56px;z-index:40;direction:ltr;align-items:center;justify-content:space-between;padding:6px 34px 0 50px;font:600 17px/1 -apple-system,'SF Pro Text',system-ui,sans-serif;color:hsl(var(--foreground));background:hsl(var(--background) / .85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:none;transition:background .2s,color .2s}
+  .app.sb-light .sbar{color:#fff;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .sb-icons{display:flex;align-items:center;gap:6px}
+  .sb-icons svg{fill:currentColor;display:block}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:125px;height:37px;border-radius:20px;background:#000}
+  .home-ind{display:block;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:hsl(var(--foreground));opacity:.85;z-index:40;pointer-events:none}
+}
+
+/* ---------- screen ---------- */
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen>*{flex-shrink:0}
+.screen.in-fwd{animation:inF .24s ease-out}
+.screen.in-back{animation:inB .24s ease-out}
+@keyframes inF{from{opacity:.4;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:.4;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.in-fwd,.screen.in-back{animation:none}}
+.pad{padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.spacer{height:112px}
+.muted{color:hsl(var(--muted-foreground))}
+.section{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.section-head h2{font-size:17px}
+.section-head span{font-size:13px;color:hsl(var(--muted-foreground))}
+.desc{margin:-4px 0 0;font-size:13px;color:hsl(var(--muted-foreground))}
+
+/* ---------- shadcn: button ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:calc(var(--radius) - 2px);border:1px solid transparent;font-size:15px;font-weight:500;white-space:nowrap;transition:background .15s,opacity .15s,transform .1s,box-shadow .15s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-default{background:hsl(var(--primary));color:hsl(var(--primary-foreground));box-shadow:0 1px 2px hsl(var(--primary) / .25)}
+.btn-default:hover{background:hsl(var(--primary) / .9)}
+.btn-secondary{background:hsl(var(--secondary));color:hsl(var(--secondary-foreground))}
+.btn-outline{background:hsl(var(--card));border-color:hsl(var(--input));color:hsl(var(--foreground));box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.btn-outline:hover{background:hsl(var(--accent));color:hsl(var(--accent-foreground))}
+.btn-ghost{background:transparent;color:hsl(var(--foreground))}
+.btn-ghost:hover{background:hsl(var(--accent))}
+.btn-destructive{background:hsl(var(--destructive));color:hsl(var(--destructive-foreground))}
+.btn-ghost.danger{color:hsl(var(--destructive))}
+.btn-lg{height:52px;font-size:16px;border-radius:var(--radius);padding:0 20px}
+.btn-sm{height:36px;font-size:14px;padding:0 12px}
+.btn-block{width:100%}
+.btn-icon{width:40px;height:40px;padding:0}
+.btn-glass{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px}
+.btn-glass:hover{background:rgba(255,255,255,.26)}
+.btn-white{background:#fff;color:#0b2540;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+.btn-white-outline{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.dot-badge{position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:hsl(var(--destructive));color:#fff;font-size:11px;font-weight:600;font-style:normal;display:grid;place-items:center;border:2px solid rgba(8,40,80,.6)}
+
+/* ---------- shadcn: card, badge, separator, alert ---------- */
+.card{background:hsl(var(--card));color:hsl(var(--card-foreground));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.card-pad{padding:16px}
+.card-title{font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.card-desc{font-size:13px;color:hsl(var(--muted-foreground))}
+.badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.badge-default{background:hsl(var(--primary));color:hsl(var(--primary-foreground))}
+.badge-secondary{background:hsl(var(--secondary));color:hsl(var(--secondary-foreground))}
+.badge-outline{border-color:hsl(var(--border));color:hsl(var(--foreground))}
+.badge-success{background:hsl(var(--success-soft));color:hsl(var(--success))}
+.badge-warning{background:hsl(var(--warning-soft));color:hsl(var(--warning))}
+.badge-accent{background:hsl(var(--accent));color:hsl(var(--accent-foreground))}
+.badge svg.i{width:12px;height:12px}
+.sep{height:1px;background:hsl(var(--border));border:0;margin:0}
+.alert{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:12px 14px;border:1px solid hsl(var(--border));border-radius:var(--radius);background:hsl(var(--card));font-size:14px}
+.alert svg.i{margin-top:1px}
+.alert-title{font-weight:600;line-height:1.3}
+.alert-desc{grid-column:2;color:hsl(var(--muted-foreground));font-size:13px}
+.alert>.btn,.alert>.alt-list{grid-column:1 / -1;margin-top:6px}
+.alert-success{border-color:hsl(var(--success) / .3);background:hsl(var(--success-soft));color:hsl(var(--success))}
+.alert-warning{border-color:hsl(var(--warning) / .3);background:hsl(var(--warning-soft));color:hsl(var(--warning))}
+.alert-warning .alert-desc,.alert-success .alert-desc{color:inherit;opacity:.9}
+.alert-accent{border-color:hsl(var(--primary) / .25);background:hsl(var(--accent));color:hsl(var(--accent-foreground))}
+.alert-accent .alert-desc{color:inherit;opacity:.85}
+
+/* ---------- shadcn: input, label ---------- */
+.label{display:block;font-size:14px;font-weight:500;margin:0 0 6px}
+.field{width:100%;height:46px;border-radius:calc(var(--radius) - 2px);border:1px solid hsl(var(--input));background:hsl(var(--card));padding:0 12px;font:inherit;font-size:16px;color:hsl(var(--foreground));outline:none;transition:box-shadow .15s,border-color .15s}
+.field::placeholder{color:hsl(var(--muted-foreground) / .8)}
+.field:focus{border-color:hsl(var(--ring));box-shadow:0 0 0 3px hsl(var(--ring) / .2)}
+.input-wrap{position:relative}
+.input-wrap svg.i{position:absolute;top:50%;inset-inline-start:12px;transform:translateY(-50%);color:hsl(var(--muted-foreground))}
+.input-wrap .field{padding-inline-start:38px}
+.fld .err-msg{display:none;color:hsl(var(--destructive));font-weight:500;font-size:13px;margin-top:6px}
+.fld.err .field{border-color:hsl(var(--destructive));box-shadow:0 0 0 3px hsl(var(--destructive) / .12)}
+.fld.err .err-msg{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:560px;overflow:hidden;color:#fff;background:radial-gradient(120% 70% at 50% 0%,#63cdf6 0%,#1a7fd3 35%,#0b54a3 70%,#083a75 100%)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,22,52,.55) 0%,transparent 24%,transparent 44%,rgba(3,22,52,.82) 100%)}
+.hero-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + var(--sat)) 16px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-0.01em}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:#fff;color:#0b5aa3;display:grid;place-items:center}
+.brand-mark svg.i{width:20px;height:20px}
+.hero-actions{display:flex;gap:8px}
+.hero-actions .btn{position:relative;width:40px;height:40px;padding:0}
+.lang-btn{font-weight:600;font-size:13px}
+.app:not([dir="rtl"]) .lang-btn{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:17px}
+.hero-copy{position:absolute;left:0;right:0;bottom:56px;z-index:2;padding:0 20px;display:flex;flex-direction:column;gap:12px}
+.hero-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;font-weight:500}
+.hero-badge i{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
+.hero h1{font-size:36px;font-weight:700;letter-spacing:-0.03em;line-height:1.05;text-shadow:0 2px 20px rgba(0,20,60,.35)}
+.hero p.sub{margin:-2px 0 4px;color:rgba(255,255,255,.82);font-size:15px;max-width:30ch}
+.hero-ctas{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.sheet{position:relative;z-index:3;margin-top:-28px;background:hsl(var(--background));border-radius:28px 28px 0 0;padding:20px 0 0}
+.sheet::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:hsl(var(--border));margin:-8px auto 12px}
+
+/* ---------- list rows (season, booking banners) ---------- */
+.row-card{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px;border-radius:var(--radius);background:hsl(var(--card));border:1px solid hsl(var(--border));box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background .15s,border-color .15s}
+.row-card:hover{border-color:hsl(var(--primary) / .35)}
+.row-card:active{transform:scale(.99)}
+.row-card .tile{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none;background:hsl(var(--tint));color:hsl(var(--ic))}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .row-card .tile{background:hsl(var(--ic) / .2);color:color-mix(in srgb,hsl(var(--ic)) 45%,white)} }
+:root[data-theme="dark"] .row-card .tile{background:hsl(var(--ic) / .2);color:color-mix(in srgb,hsl(var(--ic)) 45%,white)}
+.row-card .tile svg.i{width:22px;height:22px}
+.row-card .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row-card .body b{font-weight:600;font-size:15px}
+.row-card .body small{font-size:13px;color:hsl(var(--muted-foreground))}
+.row-card>svg.i{color:hsl(var(--muted-foreground))}
+.row-card.primary{background:hsl(var(--primary));border-color:transparent;color:hsl(var(--primary-foreground))}
+.row-card.primary .body small{color:hsl(var(--primary-foreground) / .8)}
+.row-card.primary .tile{background:hsl(var(--primary-foreground) / .16);color:hsl(var(--primary-foreground))}
+.row-card.primary>svg.i{color:hsl(var(--primary-foreground) / .8)}
+.row-card.warn .tile{background:hsl(var(--warning-soft));color:hsl(var(--warning))}
+.age-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.age-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px;border-radius:var(--radius);background:hsl(var(--card));border:1px solid hsl(var(--border));text-align:start;min-height:84px}
+.age-card i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.age-card b{font-size:18px;font-weight:600;letter-spacing:-0.02em}
+.age-card span{font-size:12px;color:hsl(var(--muted-foreground));line-height:1.2}
+
+/* ---------- tabbar ---------- */
+.tabbar{position:absolute;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:5px;background:hsl(var(--card) / .92);border:1px solid hsl(var(--border));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 10px 30px -10px rgba(15,23,42,.35)}
+.tabbar.hide{display:none}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:96px;padding:7px 0 6px;border-radius:15px;font-size:12px;font-weight:500;color:hsl(var(--muted-foreground));position:relative}
+.tabbar button svg.i{width:20px;height:20px}
+.tabbar button.on{background:hsl(var(--accent));color:hsl(var(--accent-foreground));font-weight:600}
+.tabbar .badge-dot{position:absolute;top:6px;inset-inline-end:30px;width:8px;height:8px;border-radius:50%;background:hsl(var(--destructive));border:2px solid hsl(var(--card))}
+
+/* ---------- flow header + steps ---------- */
+.topbar{position:sticky;top:0;z-index:8;padding:calc(8px + var(--sat)) 12px 12px;background:hsl(var(--background) / .9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid hsl(var(--border))}
+.topbar-row{display:flex;align-items:center;gap:8px}
+.tb-txt{display:flex;flex-direction:column;min-width:0}
+.tb-step{font-size:12px;font-weight:500;color:hsl(var(--muted-foreground))}
+.tb-txt h1{font-size:20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 4px 0}
+.steps div{display:flex;flex-direction:column;gap:5px}
+.steps i{height:4px;border-radius:2px;background:hsl(var(--secondary))}
+.steps .done i{background:hsl(var(--primary))}
+.steps span{font-size:11px;font-weight:500;color:hsl(var(--muted-foreground))}
+.steps .cur span{color:hsl(var(--foreground));font-weight:600}
+.page-head{padding:calc(20px + var(--sat)) 16px 4px}
+.page-head h1{font-size:28px;font-weight:700;letter-spacing:-0.03em}
+.page-head p{margin:4px 0 0;color:hsl(var(--muted-foreground))}
+
+/* ---------- pick: tabs, radio cards, toggle cards ---------- */
+.q{display:flex;align-items:center;gap:8px;font-size:16px;margin:22px 0 0}
+.q .step-n{width:22px;height:22px;border-radius:50%;border:1px solid hsl(var(--border));background:hsl(var(--card));font-size:12px;font-weight:600;display:grid;place-items:center;color:hsl(var(--muted-foreground))}
+.q .step-n.done{background:hsl(var(--primary));border-color:transparent;color:hsl(var(--primary-foreground))}
+.q .step-n svg.i{width:13px;height:13px;stroke-width:3}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:hsl(var(--muted));border-radius:var(--radius)}
+.tab{height:38px;border:0;border-radius:calc(var(--radius) - 3px);background:transparent;font-size:14px;font-weight:500;color:hsl(var(--muted-foreground))}
+.tab.on{background:hsl(var(--card));color:hsl(var(--foreground));box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.radio-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);text-align:start;min-height:62px;transition:border-color .15s,box-shadow .15s,background .15s}
+.radio-card .rd{width:18px;height:18px;border-radius:50%;border:1.5px solid hsl(var(--primary));flex:none;display:grid;place-items:center}
+.radio-card.on{border-color:hsl(var(--primary));box-shadow:0 0 0 1px hsl(var(--primary));background:hsl(var(--accent) / .5)}
+.radio-card.on .rd::after{content:'';width:9px;height:9px;border-radius:50%;background:hsl(var(--primary))}
+.radio-card .body{flex:1;display:flex;flex-direction:column}
+.radio-card .body b{font-weight:600}
+.radio-card .body small{font-size:13px;color:hsl(var(--muted-foreground))}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.toggle-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);text-align:start;min-height:104px;transition:border-color .15s,box-shadow .15s,background .15s}
+.toggle-card svg.i{color:hsl(var(--muted-foreground));margin-bottom:6px}
+.toggle-card b{font-size:14px;font-weight:600}
+.toggle-card .tm{font-size:18px;font-weight:600}
+.toggle-card small{font-size:12px;color:hsl(var(--muted-foreground))}
+.toggle-card.on{border-color:hsl(var(--primary));box-shadow:0 0 0 1px hsl(var(--primary));background:hsl(var(--accent) / .5)}
+.toggle-card.on svg.i{color:hsl(var(--primary))}
+
+/* ---------- age-group ticket (kept from the brief's 2nd reference, refined) ---------- */
+.ticket{display:flex;width:100%;text-align:start;border:0;border-radius:var(--radius);background:var(--c);color:#fff;padding:0;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 18px -12px var(--c);transition:transform .15s,box-shadow .15s,filter .2s}
+.ticket:active{transform:scale(.99)}
+.t-main{flex:1;display:flex;gap:12px;padding:14px 12px 14px 14px;align-items:flex-start;min-width:0}
+.t-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.t-name{font-size:18px;font-weight:600;letter-spacing:-0.02em}
+.t-meta{font-size:13px;font-weight:500;opacity:.92}
+.t-focus{font-size:13px;opacity:.8}
+.t-side{width:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-inline-start:1.5px dashed rgba(255,255,255,.45);position:relative;padding:10px 6px;text-align:center;flex:none}
+.t-side::before,.t-side::after{content:'';position:absolute;inset-inline-start:-8px;width:14px;height:14px;border-radius:50%;background:hsl(var(--background))}
+.t-side::before{top:-7px}.t-side::after{bottom:-7px}
+.t-price{font-size:24px;font-weight:600;line-height:1}
+.t-unit{font-size:11px;font-weight:500;opacity:.85;margin-top:3px}
+.t-check{width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.85);flex:none;display:grid;place-items:center;margin-top:2px}
+.t-check svg.i{width:14px;height:14px;stroke-width:3}
+.ticket.sel{box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--foreground))}
+.ticket.sel .t-check{background:#fff;color:var(--c);border-color:#fff}
+.t-avail{margin-top:8px;align-self:flex-start;white-space:nowrap;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;background:rgba(0,0,0,.16);padding:4px 10px 4px 8px;border-radius:999px}
+.seat-dots{display:flex;gap:3px;direction:ltr}
+.seat-dots i{width:6px;height:6px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85)}
+.seat-dots i.on{background:#fff}
+.t-avail.is-full{background:#fff;color:#7f1d1d}
+.t-avail.is-full .seat-dots i{border-color:#b91c1c;background:#b91c1c}
+.ticket.full{filter:grayscale(.75) brightness(.95);border-radius:var(--radius) var(--radius) 0 0}
+.ticket.full .t-price{text-decoration:line-through;text-decoration-thickness:2px;opacity:.8}
+.full-box{margin-top:-12px;border-top-left-radius:0;border-top-right-radius:0}
+.alt-list{display:flex;flex-direction:column;gap:6px}
+.alt{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px 6px 12px;border:1px solid hsl(var(--input));border-radius:calc(var(--radius) - 2px);background:hsl(var(--card));color:hsl(var(--foreground));text-align:start;font-size:14px;font-weight:500}
+.alt:hover{background:hsl(var(--accent))}
+.alt span{flex:1}
+.alt svg.i{color:hsl(var(--muted-foreground));width:16px;height:16px}
+
+/* ---------- footer ---------- */
+.footer{position:sticky;bottom:0;margin-top:auto;z-index:6;padding:12px 16px calc(14px + var(--sab));background:hsl(var(--background) / .92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid hsl(var(--border));display:flex;flex-direction:column;gap:10px}
+.footer .hint{margin:0;text-align:center;font-size:13px;color:hsl(var(--muted-foreground))}
+.footer .hint:empty{display:none}
+.footer .sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:hsl(var(--muted-foreground))}
+.footer .sum b{font-size:17px;color:hsl(var(--foreground));font-weight:600}
+.pad:has(+ .footer){padding-bottom:20px}
+
+/* ---------- child ---------- */
+.kid{display:flex;flex-direction:column;gap:14px;border-top:3px solid var(--c)}
+.kid-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kid-head .badge{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);height:26px;font-size:12.5px}
+:root[data-theme="dark"] .kid-head .badge{color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid hsl(var(--input));background:hsl(var(--card));font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:hsl(var(--primary));border-color:transparent;color:hsl(var(--primary-foreground))}
+.chip svg.i{width:14px;height:14px}
+.age-ctl{display:flex;align-items:center;justify-content:space-between;border:1px solid hsl(var(--input));border-radius:var(--radius);padding:6px}
+.age-ctl output{display:flex;flex-direction:column;align-items:center}
+.age-ctl output b{font-size:28px;font-weight:600;line-height:1.1}
+.age-ctl output small{font-size:12px;color:hsl(var(--muted-foreground))}
+.age-ctl .btn{width:52px;height:44px;padding:0}
+
+/* ---------- review / pay / success / bookings ---------- */
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-weight:600;font-size:16px;display:grid;place-items:center;flex:none}
+.item{display:flex;gap:12px;align-items:center;padding:12px}
+.item-txt{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.item-txt b{font-weight:600}
+.item-txt span{color:hsl(var(--muted-foreground));font-size:13px}
+.item-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.item-end b{font-weight:600}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tier{border-radius:calc(var(--radius) - 2px);border:1px solid hsl(var(--border));padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:1px;background:hsl(var(--card))}
+.tier b{font-size:18px;font-weight:600}
+.tier small{font-size:11px;color:hsl(var(--muted-foreground))}
+.tier span{font-size:12px;font-weight:600}
+.tier.hit{background:hsl(var(--success-soft));border-color:hsl(var(--success) / .3);color:hsl(var(--success))}
+.tier.hit small{color:inherit;opacity:.8}
+.tier.cur{box-shadow:0 0 0 1px hsl(var(--success))}
+.rows{display:flex;flex-direction:column}
+.rows>div{display:flex;justify-content:space-between;padding:10px 16px;font-size:14px}
+.rows .save{color:hsl(var(--success))}
+.rows .grand{font-size:17px;font-weight:600;border-top:1px solid hsl(var(--border));padding-top:14px;padding-bottom:14px}
+.pay-total{display:flex;flex-direction:column;gap:2px;padding:16px;background:hsl(var(--foreground));color:hsl(var(--background));border-color:transparent}
+.pay-total small{opacity:.7;font-size:13px}
+.pay-total b{font-size:34px;font-weight:600;letter-spacing:-0.03em;line-height:1.1}
+.pay-total span{opacity:.75;font-size:13px}
+.form{display:flex;flex-direction:column;gap:14px}
+.success{padding:calc(36px + var(--sat)) 0 24px;display:flex;flex-direction:column;gap:12px}
+.success-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:0 16px}
+.check-anim{width:72px;height:72px;margin-bottom:6px}
+.check-anim circle{fill:hsl(var(--success-soft));stroke:hsl(var(--success) / .35);stroke-width:2;transform-origin:center;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.check-anim path{fill:none;stroke:hsl(var(--success));stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .35s .3s ease-out forwards}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.success h1{font-size:26px;font-weight:700}
+.success .amount{font-size:20px;font-weight:600;color:hsl(var(--success))}
+.next-card{background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-color:transparent;padding:16px;display:flex;flex-direction:column;gap:4px;box-shadow:0 14px 30px -18px hsl(var(--primary))}
+.next-card small{font-size:12px;font-weight:500;opacity:.8}
+.next-card h2{font-size:22px;font-weight:600}
+.next-card .when{font-size:15px;font-weight:500;opacity:.95}
+.next-card .badge{align-self:flex-start;background:hsl(var(--primary-foreground));color:hsl(var(--primary));margin-top:6px}
+.next-card .rm{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid hsl(var(--primary-foreground) / .2);font-size:13px;font-weight:500}
+.bk{overflow:hidden}
+.bk-top{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.bk-top div{flex:1;display:flex;flex-direction:column}
+.bk-top b{font-size:16px;font-weight:600}
+.bk-top small{font-size:13px;color:hsl(var(--muted-foreground))}
+.bk-rows{display:flex;flex-direction:column;gap:10px;padding:0 16px 14px}
+.bk-rows>div{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.bk-rows svg.i{color:hsl(var(--muted-foreground));width:16px;height:16px;margin-top:2px}
+.bk-rows small{color:hsl(var(--muted-foreground));font-size:13px}
+.bk-section{padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.bk-section .label{display:flex;align-items:center;gap:6px;color:hsl(var(--muted-foreground));font-size:13px;margin:0 0 4px}
+.bk-section .label svg.i{width:14px;height:14px}
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border:0;padding:8px 0;min-height:44px;text-align:start;font-size:14px}
+.switch{width:44px;height:24px;border-radius:999px;background:hsl(var(--input));position:relative;flex:none;transition:background .2s}
+.switch::after{content:'';position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:hsl(var(--background));box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s}
+.switch-row.on .switch{background:hsl(var(--primary))}
+.switch-row.on .switch::after{inset-inline-start:22px}
+.bring{display:flex;flex-wrap:wrap;gap:6px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:28px 24px}
+.empty .e-ic{width:56px;height:56px;border-radius:50%;background:hsl(var(--muted));color:hsl(var(--muted-foreground));display:grid;place-items:center;margin-bottom:6px}
+.empty .e-ic svg.i{width:26px;height:26px}
+.empty h2{font-size:18px}
+.empty p{color:hsl(var(--muted-foreground));margin:0 0 12px;max-width:32ch}
+
+/* ---------- sonner-style toast, overlay, dialog ---------- */
+.toast{position:absolute;left:16px;right:16px;bottom:calc(96px + var(--sab));z-index:60;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius);background:hsl(var(--popover));color:hsl(var(--popover-foreground));border:1px solid hsl(var(--border));box-shadow:0 16px 40px -12px rgba(15,23,42,.35);font-size:14px;font-weight:500;opacity:0;transform:translateY(12px) scale(.98);transition:.22s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast svg.i{width:18px;height:18px}
+.toast.success svg.i{color:hsl(var(--success))}
+.toast.warning svg.i{color:hsl(var(--warning))}
+.toast.default svg.i{color:hsl(var(--primary))}
+.overlay{position:absolute;inset:0;z-index:50;background:rgba(2,8,23,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:24px}
+.overlay.show{display:flex;animation:fade .15s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.overlay .box{background:hsl(var(--popover));color:hsl(var(--popover-foreground));border:1px solid hsl(var(--border));border-radius:var(--radius);padding:22px 26px;text-align:center;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:12px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid hsl(var(--secondary));border-top-color:hsl(var(--primary));animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dialog{width:100%;max-width:340px;background:hsl(var(--popover));color:hsl(var(--popover-foreground));border:1px solid hsl(var(--border));border-radius:calc(var(--radius) + 4px);padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);animation:pop2 .18s ease-out}
+@keyframes pop2{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.dialog h2{font-size:18px}
+.dialog p{margin:0;color:hsl(var(--muted-foreground));font-size:14px}
+.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="app" id="app">
+    <div class="sbar" aria-hidden="true">
+      <span>9:41</span>
+      <span class="island"></span>
+      <span class="sb-icons">
+        <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="5" y="5.5" width="3.2" height="6.5" rx="1"/><rect x="10" y="3" width="3.2" height="9" rx="1"/><rect x="15" y="0" width="3.2" height="12" rx="1"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 2.6c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8.5 1 10.2 10.2 0 0 0 1.3 3.8L2.5 5a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2a6.8 6.8 0 0 0-9.6 0l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c.5 0 1 .2 1.3.5L8.5 11.1 7.2 9.8c.3-.3.8-.5 1.3-.5z"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" opacity=".5"/></svg>
+      </span>
+    </div>
+    <div class="home-ind" aria-hidden="true"></div>
+    <main class="screen" id="screen"></main>
+    <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="overlay" id="processing"><div class="box"><div class="spin"></div><span id="processingText">Processing payment…</span></div></div>
+    <div class="overlay" id="dialogLayer" data-a="closeDialog"></div>
+  </div>
+</div>
+
+<script>
+/* ============ CONFIG ============ */
+const CLUB = { en:'Swim Club', ar:'نادي السباحة' };
+const CUR  = { en:'KD', ar:'د.ك' };
+const CAP  = 8; // children per class (one age group, one time, one period)
+const CAN_DOWNLOAD = true; // false in the shared online copy, where file downloads are blocked
+
+const SEASONS = [
+  { id:'win27', name:'Winter', nameAr:'شتاء', year:2027, icon:'snow', tint:'199 90% 94%', ic:'199 89% 36%', tag:'Booking open', tagAr:'الحجز مفتوح',
+    periods:[
+      { id:'p1', name:'Period 1', nameAr:'الفترة الأولى', start:'2027-01-03', end:'2027-02-13', weeks:6 },
+      { id:'p2', name:'Period 2', nameAr:'الفترة الثانية', start:'2027-02-14', end:'2027-03-27', weeks:6 },
+      { id:'full', name:'Full season', nameAr:'الموسم كاملًا', start:'2027-01-03', end:'2027-03-27', weeks:12 } ] },
+  { id:'spr27', name:'Spring', nameAr:'ربيع', year:2027, icon:'sprout', tint:'142 60% 93%', ic:'142 60% 30%', tag:'Booking open', tagAr:'الحجز مفتوح',
+    periods:[
+      { id:'p1', name:'Period 1', nameAr:'الفترة الأولى', start:'2027-04-04', end:'2027-05-15', weeks:6 },
+      { id:'p2', name:'Period 2', nameAr:'الفترة الثانية', start:'2027-05-16', end:'2027-06-26', weeks:6 },
+      { id:'full', name:'Full season', nameAr:'الموسم كاملًا', start:'2027-04-04', end:'2027-06-26', weeks:12 } ] },
+  { id:'sum27', name:'Summer', nameAr:'صيف', year:2027, icon:'sun', tint:'32 100% 93%', ic:'24 90% 40%', tag:'Early bird', tagAr:'حجز مبكر', hot:true,
+    periods:[
+      { id:'p1', name:'July', nameAr:'يوليو', start:'2027-07-04', end:'2027-07-31', weeks:4 },
+      { id:'p2', name:'August', nameAr:'أغسطس', start:'2027-08-01', end:'2027-08-28', weeks:4 },
+      { id:'full', name:'Full summer', nameAr:'الصيف كاملًا', start:'2027-07-04', end:'2027-08-28', weeks:8 } ] },
+];
+const SHIFTS = [
+  { id:'aft', name:'Afternoon', nameAr:'العصر',        days:[0,2], dayLabel:'Sun & Tue', dayLabelAr:'الأحد والثلاثاء',  time:'16:30', icon:'sun' },
+  { id:'eve', name:'Evening',   nameAr:'المساء',       days:[1,3], dayLabel:'Mon & Wed', dayLabelAr:'الاثنين والأربعاء', time:'18:00', icon:'moon' },
+  { id:'wkd', name:'Weekend',   nameAr:'نهاية الأسبوع', days:[5,6], dayLabel:'Fri & Sat', dayLabelAr:'الجمعة والسبت',    time:'10:00', icon:'star' },
+];
+const GROUPS = [
+  { id:'tad', name:'Tadpoles', nameAr:'الشراغيف',       min:3,  max:5,  focus:'Water confidence & play', focusAr:'الثقة بالماء واللعب', mins:30, weekly:6,   color:'#C2571A', pool:'Learner pool', poolAr:'مسبح التعليم' },
+  { id:'min', name:'Minnows',  nameAr:'الأسماك الصغيرة', min:6,  max:8,  focus:'Learn to swim',           focusAr:'تعلّم السباحة',      mins:45, weekly:7,   color:'#A16207', pool:'Learner pool', poolAr:'مسبح التعليم' },
+  { id:'dol', name:'Dolphins', nameAr:'الدلافين',        min:9,  max:12, focus:'Strokes & technique',     focusAr:'الضربات والتقنية',   mins:45, weekly:7.5, color:'#0E7490', pool:'Main pool',    poolAr:'المسبح الرئيسي' },
+  { id:'sha', name:'Sharks',   nameAr:'أسماك القرش',     min:13, max:17, focus:'Squad & fitness',         focusAr:'الفريق واللياقة',    mins:60, weekly:8.5, color:'#4338CA', pool:'Main pool',    poolAr:'المسبح الرئيسي' },
+];
+const BRING = { en:['Swimsuit','Swim cap','Goggles','Towel','Water bottle'], ar:['ملابس السباحة','قبعة السباحة','نظارة السباحة','منشفة','قارورة ماء'] };
+
+/* ============ ICONS (Lucide, the icon set shadcn/ui ships with) ============ */
+const ic = (d, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = {
+  back: ic('<path d="m15 18-6-6 6-6"/>', 'dir'),
+  chev: ic('<path d="m9 18 6-6-6-6"/>', 'dir'),
+  arrow: ic('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 'dir'),
+  home: ic('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  book: ic('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'),
+  cal: ic('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'),
+  calPlus: ic('<path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/>'),
+  bell: ic('<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'),
+  check: ic('<path d="M20 6 9 17l-5-5"/>'),
+  checkCircle: ic('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+  plus: ic('<path d="M5 12h14"/><path d="M12 5v14"/>'),
+  minus: ic('<path d="M5 12h14"/>'),
+  trash: ic('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>'),
+  clock: ic('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'),
+  lock: ic('<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'),
+  info: ic('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
+  alert: ic('<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'),
+  sparkles: ic('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>'),
+  pin: ic('<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>'),
+  card: ic('<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>'),
+  shield: ic('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'),
+  users: ic('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  wave: ic('<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>'),
+  snow: ic('<line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>'),
+  sprout: ic('<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>'),
+  sun: ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'),
+  moon: ic('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
+  star: ic('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),
+  x: ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+};
+
+/* ============ HELPERS ============ */
+const $ = s => document.querySelector(s);
+const screenEl = $('#screen'), tabbar = $('#tabbar');
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ============ LANGUAGE (English / Arabic) ============ */
+let LANG = store.get('sc_lang', 'en') === 'ar' ? 'ar' : 'en';
+const AR = () => LANG === 'ar';
+const CM = () => AR() ? '،' : ',';
+const L = (o, k) => (AR() && o[k + 'Ar'] != null) ? o[k + 'Ar'] : o[k];
+const sLabel = s => `${L(s, 'name')} ${s.year}`;
+/* Arabic counted nouns: 1, 2 (dual), 3–10 (plural), 11+ (singular accusative) */
+const arN = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+const W = {
+  kids:    n => AR() ? arN(n, 'طفل واحد', 'طفلان', 'أطفال', 'طفلًا') : `${n} ${n === 1 ? 'child' : 'children'}`,
+  classes: n => AR() ? arN(n, 'حصة واحدة', 'حصتان', 'حصص', 'حصة') : `${n} class${n === 1 ? '' : 'es'}`,
+  weeks:   n => AR() ? arN(n, 'أسبوع واحد', 'أسبوعان', 'أسابيع', 'أسبوعًا') : `${n} week${n === 1 ? '' : 's'}`,
+  groups:  n => AR() ? arN(n, 'مجموعة واحدة', 'مجموعتان', 'مجموعات', 'مجموعة') : `${n} group${n === 1 ? '' : 's'}`,
+  spots:   n => AR() ? (n === 1 ? 'مكان واحد متبقٍ' : n === 2 ? 'مكانان متبقيان' : n <= 10 ? `${n} أماكن متبقية` : `${n} مكانًا متبقيًا`) : `${n} spot${n === 1 ? '' : 's'} left`,
+  years:   n => AR() ? (n >= 3 && n <= 10 ? 'سنوات' : 'سنة') : 'years old',
+  mins:    n => AR() ? `${n} دقيقة` : `${n} min`,
+};
+const STR = {
+  en: {
+    eyebrow:'Booking open · 2027 seasons', heroTitle:'Make a splash<br>this season', heroSub:'Small groups and qualified coaches for ages 3 to 17.',
+    bookClass:'Book a class', seeClasses:'See classes',
+    bellLabel:'My bookings and reminders', langLabel:'Switch to Arabic', unfinished:'Unfinished booking',
+    seasons:'Swimming seasons', tapToBook:'Tap to book', byAge:'Classes by age', seeAll:'See all',
+    famTitle:'Family discount', famRule:'2 children 10% off · 3 or more 15% off', nextClass:'Next class',
+    classesTitle:'Our classes', classesSub:'One group for each age. Tap a class to book it.',
+    avail:n => `${n} of ${CAP} spots left`, fullTag:`Full · ${CAP} of ${CAP} booked`, availHint:'Choose a period and time to see free spots.',
+    fullTitle:g => `${g} is full`, fullMsg:when => `No spots for ${when}. Children can't be enrolled in this class.`, availInstead:'Available instead:',
+    noAlt:'No other class for this age group has space right now.', left:n => `${n} left`, tMoved:x => `Moved to ${x}`,
+    tFullPick:g => `${g} is full at this time. See the options below.`, hNoRoom:(g, n) => `Not enough space in ${g}: ${W.spots(n)}`,
+    tNoRoom:g => `No more space in ${g} at this time`,
+    perWeek:'/ week', ages:(a, b) => `Ages ${a}–${b}`, agesLower:(a, b) => `ages ${a}–${b}`,
+    steps:['Class', 'Child', 'Review', 'Pay'], stepOf:(n, s) => `Step ${n} of 4 · ${s}`, goBack:'Go back',
+    pickTitle:'Choose a class', season:'Season', period:'Period', time:'Time', ageGroups:'Age groups',
+    groupsHint:'Tap a group for each child. You can choose more than one.',
+    pickHint:'Choose a period, a time and at least one age group', and:' and ', selected:'Selected',
+    fullAt:names => `${names} is full at that time. Try another time.`, cont:'Continue', contN:n => `Continue with ${W.groups(n)}`,
+    childTitle:"Who's swimming?", childN:i => `Child ${i}`, removeChild:i => `Remove child ${i}`, firstName:'First name', eg:'e.g.',
+    names:['Sara', 'Omar', 'Lulwa', 'Yousef'], age:'Age', younger:'Younger', older:'Older', thisChild:'This child', yourKids:'Your children',
+    fitOkTitle:'Right group', fitOk:(g, a) => `${g} fits age ${a}.`, fitBadTitle:'Different group needed',
+    fitBad:(nm, a, g, lo, hi) => `${nm} is ${a}. ${g} is for ages ${lo}–${hi}.`,
+    switchTo:(g, lo, hi) => `Switch to ${g} (ages ${lo}–${hi})`, anotherSame:'Another child in the same group?',
+    hCheckAge:'Check the age group for each child', hNameEach:'Add a first name for each child', hDiffNames:'Each child needs a different name',
+    addOne:'Add to booking', addN:n => `Add ${W.kids(n)} to booking`,
+    reviewTitle:'Your booking', emptyCart:'No children added yet', emptyCartSub:'Choose a class to start your booking.', chooseClass:'Choose a class',
+    ageShort:n => `age ${n}`, remove:n => `Remove ${n}`, addAnother:'Add another child', applied:p => `−${p}% applied`, notYet:'Not yet',
+    child:'child', children:'children', twoKids:'children', fullPrice:'Full price', off:p => `${p}% off`,
+    disc1:'Add a 2nd child and save 10% on everything.', disc2:'Family discount applied. Add a 3rd child to save 15%.', disc3:'Best family price unlocked: 15% off everything.',
+    subtotal:'Subtotal', famDisc:p => `Family discount (${p}%)`, total:'Total', toPay:'Continue to payment', summary:'Summary',
+    payTitle:'Payment', totalToPay:'Total to pay', youSave:x => `you save ${x}`, cardDetails:'Card details', nameOnCard:'Name on card', fullName:'Full name',
+    cardNum:'Card number', expiry:'Expiry', cvc:'CVC', secure:'Secure payment', demo:'This is a design prototype. No real money is charged.',
+    payBtn:x => `Pay ${x}`, processing:'Processing payment…',
+    eName:'Enter the name shown on the card', eNum:'Card number looks too short', eExp:'Use MM/YY', eExpired:'This card has expired',
+    eCvc:'3 digits on the back', checkFields:'Please check the highlighted fields',
+    paidTitle:'Payment successful', paid:x => `${x} paid`, ref:'Booking ref', saved:x => `saved ${x}`, firstClass:'First class',
+    remindersTitle:'Reminders are on', remindersOn:"We'll remind you the evening before each class.", seeBookings:'See bookings & reminders', backHome:'Back to home',
+    bookingsTitle:'My bookings', bookingsSub:"Your children's classes and reminders", noBookings:'No bookings yet',
+    noBookingsSub:"Once you pay, your children's classes and reminders show up here.", paidTag:'Paid', minClass:m => `${m} min class`,
+    nextAt:d => `Next class: ${d}`, seasonDone:'Season finished', reminders:'Reminders', remEve:'Evening before, 7:00 pm',
+    remHour:'1 hour before class', addCal:'Add to phone calendar', reminderAt:x => `Reminder: ${x}`, remOff:'Reminders are off for this class',
+    hourBefore:'1 hour before', pm7:'7:00 pm', bringTitle:'What to bring', clear:'Clear demo bookings',
+    clearTitle:'Clear all demo bookings?', clearDesc:"This removes every booking and reminder saved on this phone. This can't be undone.", cancel:'Cancel', confirmClear:'Clear bookings',
+    tabs:{ home:'Home', classes:'Classes', bookings:'My bookings' },
+    tFull:g => `${g} is full at that time`, tSwitched:g => `Switched to ${g}`, tAlready:(n, s) => `${n} is already in this booking for ${s}`,
+    t15:'15% family discount unlocked!', t10:'10% family discount unlocked!', tAddedN:n => `${W.kids(n)} added`, tAdded1:'Child added',
+    tRemoved:n => `${n} removed`, tRemOn:'Reminder on', tRemOff:'Reminder off', tCal:'Calendar file ready. Open it to add.', tCleared:'Demo bookings cleared',
+    today:'Today', tomorrow:'Tomorrow', inDays:n => `In ${n} days`,
+  },
+  ar: {
+    eyebrow:'الحجز مفتوح · مواسم 2027', heroTitle:'انطلق في الماء<br>هذا الموسم', heroSub:'مجموعات صغيرة ومدربون مؤهلون للأعمار من 3 إلى 17.',
+    bookClass:'احجز حصة', seeClasses:'عرض الحصص',
+    bellLabel:'حجوزاتي والتذكيرات', langLabel:'التبديل إلى الإنجليزية', unfinished:'حجز غير مكتمل',
+    seasons:'مواسم السباحة', tapToBook:'اضغط للحجز', byAge:'الحصص حسب العمر', seeAll:'عرض الكل',
+    famTitle:'خصم العائلة', famRule:'طفلان: خصم 10% · 3 أطفال أو أكثر: خصم 15%', nextClass:'الحصة القادمة',
+    classesTitle:'حصصنا', classesSub:'مجموعة لكل عمر. اضغط على الحصة لحجزها.',
+    avail:n => `${n} من ${CAP} أماكن متاحة`, fullTag:`مكتمل · ${CAP} من ${CAP} محجوزة`, availHint:'اختر الفترة والوقت لرؤية الأماكن المتاحة.',
+    fullTitle:g => `مجموعة ${g} مكتملة`, fullMsg:when => `لا توجد أماكن في ${when}. لا يمكن تسجيل الأطفال في هذه الحصة.`, availInstead:'متاح بدلًا من ذلك:',
+    noAlt:'لا توجد حصة أخرى متاحة لهذه الفئة العمرية حاليًا.', left:n => `متاح: ${n}`, tMoved:x => `تم الانتقال إلى ${x}`,
+    tFullPick:g => `مجموعة ${g} مكتملة في هذا الوقت. اطّلع على الخيارات أدناه.`, hNoRoom:(g, n) => `لا يوجد مكان كافٍ في ${g}: ${W.spots(n)}`,
+    tNoRoom:g => `لا يوجد مكان إضافي في ${g} في هذا الوقت`,
+    perWeek:'/ أسبوع', ages:(a, b) => `الأعمار ${a}–${b}`, agesLower:(a, b) => `الأعمار ${a}–${b}`,
+    steps:['الحصة', 'الطفل', 'المراجعة', 'الدفع'], stepOf:(n, s) => `الخطوة ${n} من 4 · ${s}`, goBack:'رجوع',
+    pickTitle:'اختر الحصة', season:'الموسم', period:'الفترة', time:'الوقت', ageGroups:'الفئات العمرية',
+    groupsHint:'اختر مجموعة لكل طفل. يمكنك اختيار أكثر من مجموعة.',
+    pickHint:'اختر الفترة والوقت وفئة عمرية واحدة على الأقل', and:' و', selected:'المختار',
+    fullAt:names => `${names}: مكتملة في هذا الوقت. جرّب وقتًا آخر.`, cont:'متابعة', contN:n => `متابعة (${W.groups(n)})`,
+    childTitle:'من سيسبح؟', childN:i => `الطفل ${i}`, removeChild:i => `إزالة الطفل ${i}`, firstName:'الاسم الأول', eg:'مثال:',
+    names:['سارة', 'عمر', 'لولوة', 'يوسف'], age:'العمر', younger:'أصغر', older:'أكبر', thisChild:'هذا الطفل', yourKids:'أطفالك',
+    fitOkTitle:'المجموعة مناسبة', fitOk:(g, a) => `${g} مناسبة لعمر ${a}.`, fitBadTitle:'يلزم اختيار مجموعة أخرى',
+    fitBad:(nm, a, g, lo, hi) => `عمر ${nm} ${a}. مجموعة ${g} للأعمار ${lo}–${hi}.`,
+    switchTo:(g, lo, hi) => `انتقل إلى ${g} (${lo}–${hi})`, anotherSame:'طفل آخر في نفس المجموعة؟',
+    hCheckAge:'تحقّق من الفئة العمرية لكل طفل', hNameEach:'أضف الاسم الأول لكل طفل', hDiffNames:'يجب أن يكون لكل طفل اسم مختلف',
+    addOne:'أضف إلى الحجز', addN:n => `أضف ${W.kids(n)} إلى الحجز`,
+    reviewTitle:'حجزك', emptyCart:'لم تتم إضافة أطفال بعد', emptyCartSub:'اختر حصة لبدء الحجز.', chooseClass:'اختر حصة',
+    ageShort:n => `العمر ${n}`, remove:n => `إزالة ${n}`, addAnother:'أضف طفلًا آخر', applied:p => `تم تطبيق خصم ${p}%`, notYet:'ليس بعد',
+    child:'طفل', children:'أطفال', twoKids:'طفلان', fullPrice:'السعر الكامل', off:p => `خصم ${p}%`,
+    disc1:'أضف طفلًا ثانيًا ووفّر 10% على الكل.', disc2:'تم تطبيق خصم العائلة. أضف طفلًا ثالثًا لتوفير 15%.', disc3:'حصلت على أفضل سعر عائلي: خصم 15% على الكل.',
+    subtotal:'المجموع الفرعي', famDisc:p => `خصم العائلة (${p}%)`, total:'الإجمالي', toPay:'المتابعة إلى الدفع', summary:'الملخص',
+    payTitle:'الدفع', totalToPay:'المبلغ المطلوب', youSave:x => `توفّر ${x}`, cardDetails:'بيانات البطاقة', nameOnCard:'الاسم على البطاقة', fullName:'الاسم الكامل',
+    cardNum:'رقم البطاقة', expiry:'تاريخ الانتهاء', cvc:'رمز الأمان', secure:'دفع آمن', demo:'هذا نموذج تصميم أولي، ولا يتم خصم أي مبلغ حقيقي.',
+    payBtn:x => `ادفع ${x}`, processing:'جارٍ معالجة الدفع…',
+    eName:'أدخل الاسم كما هو على البطاقة', eNum:'رقم البطاقة قصير جدًا', eExp:'استخدم الصيغة MM/YY', eExpired:'انتهت صلاحية هذه البطاقة',
+    eCvc:'3 أرقام على ظهر البطاقة', checkFields:'يرجى مراجعة الحقول المحددة',
+    paidTitle:'تم الدفع بنجاح', paid:x => `تم دفع ${x}`, ref:'رقم الحجز', saved:x => `وفّرت ${x}`, firstClass:'أول حصة',
+    remindersTitle:'التذكيرات مفعّلة', remindersOn:'سنذكّرك مساء اليوم السابق لكل حصة.', seeBookings:'عرض الحجوزات والتذكيرات', backHome:'العودة إلى الرئيسية',
+    bookingsTitle:'حجوزاتي', bookingsSub:'حصص أطفالك والتذكيرات', noBookings:'لا توجد حجوزات بعد',
+    noBookingsSub:'بعد الدفع، ستظهر هنا حصص أطفالك والتذكيرات.', paidTag:'مدفوع', minClass:m => `حصة مدتها ${m} دقيقة`,
+    nextAt:d => `الحصة القادمة: ${d}`, seasonDone:'انتهى الموسم', reminders:'التذكيرات', remEve:'مساء اليوم السابق، 7:00 مساءً',
+    remHour:'قبل الحصة بساعة', addCal:'أضف إلى تقويم الهاتف', reminderAt:x => `التذكير: ${x}`, remOff:'التذكيرات متوقفة لهذه الحصة',
+    hourBefore:'قبل الحصة بساعة', pm7:'7:00 مساءً', bringTitle:'ماذا تحضر', clear:'حذف الحجوزات التجريبية',
+    clearTitle:'حذف كل الحجوزات التجريبية؟', clearDesc:'سيؤدي هذا إلى حذف كل الحجوزات والتذكيرات المحفوظة على هذا الهاتف. لا يمكن التراجع عن ذلك.', cancel:'إلغاء', confirmClear:'حذف الحجوزات',
+    tabs:{ home:'الرئيسية', classes:'الحصص', bookings:'حجوزاتي' },
+    tFull:g => `${g} مكتملة في هذا الوقت`, tSwitched:g => `تم النقل إلى ${g}`, tAlready:(n, s) => `${n} موجود بالفعل في هذا الحجز لموسم ${s}`,
+    t15:'حصلت على خصم العائلة 15%!', t10:'حصلت على خصم العائلة 10%!', tAddedN:n => `تمت إضافة ${W.kids(n)}`, tAdded1:'تمت إضافة الطفل',
+    tRemoved:n => `تمت إزالة ${n}`, tRemOn:'تم تفعيل التذكير', tRemOff:'تم إيقاف التذكير', tCal:'ملف التقويم جاهز. افتحه للإضافة.', tCleared:'تم حذف الحجوزات التجريبية',
+    today:'اليوم', tomorrow:'غدًا', inDays:n => n === 2 ? 'بعد يومين' : n <= 10 ? `بعد ${n} أيام` : `بعد ${n} يومًا`,
+  },
+};
+const t = (k, ...a) => { const v = STR[LANG][k] ?? STR.en[k]; return typeof v === 'function' ? v(...a) : v; };
+
+const byId = (a, id) => a.find(x => x.id === id);
+const season = id => byId(SEASONS, id);
+const group  = id => byId(GROUPS, id);
+const shift  = id => byId(SHIFTS, id);
+const periodOf = (sId, pId) => byId(season(sId).periods, pId);
+const D = s => new Date(s + 'T00:00:00');
+const fdate = (d, o) => d.toLocaleDateString(AR() ? 'ar-u-nu-latn' : 'en-GB', o || { day:'numeric', month:'short' });
+const fday = d => fdate(d, { weekday:'short', day:'numeric', month:'short' });
+const range = (a, b) => `${fdate(D(a))} – ${fdate(D(b))}`;
+const price = (gId, sId, pId) => group(gId).weekly * periodOf(sId, pId).weeks;
+const fmt = v => `${(Math.round(v * 1000) / 1000).toLocaleString('en', { maximumFractionDigits:3 })} ${CUR[LANG]}`;
+const pad2 = n => String(n).padStart(2, '0');
+const endTime = (tm, mins) => { const [h, m] = tm.split(':').map(Number); const x = h * 60 + m + mins; return `${pad2(Math.floor(x / 60))}:${pad2(x % 60)}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const childCount = cart => new Set(cart.map(i => i.child.trim().toLowerCase())).size;
+const discRate = n => n >= 3 ? 0.15 : n === 2 ? 0.10 : 0;
+function totals(cart){
+  const sub = cart.reduce((a, i) => a + i.price, 0);
+  const n = childCount(cart), r = discRate(n);
+  const d = Math.round(sub * r * 1000) / 1000;
+  return { sub, n, r, d, total: sub - d };
+}
+/* ---- Capacity: each class (season + period + time + age group) takes up to CAP children ----
+   Seats already taken by other families are sample data; this family's paid bookings and basket also count.
+   A full-season place uses a seat in both Period 1 and Period 2. */
+const FULL_SAMPLE = { 'win27|p1|aft|dol':8, 'win27|p1|eve|min':8, 'win27|p2|aft|tad':8, 'spr27|p1|wkd|sha':8, 'sum27|p1|aft|min':8 };
+function sampleTaken(sId, pId, shId, gId){
+  const key = `${sId}|${pId}|${shId}|${gId}`;
+  if (key in FULL_SAMPLE) return FULL_SAMPLE[key];
+  let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return 2 + (h % 6);
+}
+function ownTaken(sId, pId, shId, gId){
+  return [...S.bookings, ...S.cart].filter(i => i.season === sId && i.shift === shId && i.group === gId && (i.period === pId || i.period === 'full')).length;
+}
+function spots(sId, pId, shId, gId){
+  if (pId === 'full') return Math.min(spots(sId, 'p1', shId, gId), spots(sId, 'p2', shId, gId));
+  return Math.max(0, CAP - sampleTaken(sId, pId, shId, gId) - ownTaken(sId, pId, shId, gId));
+}
+/* Nearest classes for this age group that still have room: other times first, then other periods, then other seasons */
+function alternatives(gId, sId, pId, shId, need = 1, max = 3){
+  const out = [], seen = new Set(), add = (s, p, sh) => {
+    const k = `${s}|${p}|${sh}`; if (seen.has(k) || (s === sId && p === pId && sh === shId)) return; seen.add(k);
+    const n = spots(s, p, sh, gId); if (n >= need) out.push({ s, p, sh, n });
+  };
+  SHIFTS.forEach(sh => add(sId, pId, sh.id));
+  season(sId).periods.forEach(p => { add(sId, p.id, shId); SHIFTS.forEach(sh => add(sId, p.id, sh.id)); });
+  SEASONS.filter(s => s.id !== sId).forEach(s => { add(s.id, pId, shId); s.periods.forEach(p => SHIFTS.forEach(sh => add(s.id, p.id, sh.id))); });
+  return out.slice(0, max);
+}
+function sessions(b){
+  const p = periodOf(b.season, b.period), sh = shift(b.shift);
+  const [h, m] = sh.time.split(':').map(Number);
+  const out = [], d = D(p.start), end = D(p.end);
+  while (d <= end) {
+    if (sh.days.includes(d.getDay())) { const x = new Date(d); x.setHours(h, m, 0, 0); out.push(x); }
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+const nextSession = b => sessions(b).find(x => x > new Date()) || null;
+function nextBooking(){
+  let best = null;
+  for (const b of S.bookings) { const d = nextSession(b); if (d && (!best || d < best.d)) best = { b, d }; }
+  return best;
+}
+function until(d){
+  const now = new Date();
+  const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const n = Math.round((b - a) / 864e5);
+  return n <= 0 ? t('today') : n === 1 ? t('tomorrow') : t('inDays', n);
+}
+function eveBefore(d){ const x = new Date(d); x.setDate(x.getDate() - 1); x.setHours(19, 0, 0, 0); return x; }
+/* Sonner-style toast: kind = default | success | warning */
+function toast(msg, kind = 'default'){
+  const el = $('#toast');
+  el.className = `toast ${kind}`;
+  el.innerHTML = `${kind === 'success' ? I.checkCircle : kind === 'warning' ? I.alert : I.info}<span></span>`;
+  el.querySelector('span').textContent = msg;
+  void el.offsetWidth; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+/* ============ STATE ============ */
+const freshDraft = sId => ({ season: sId || SEASONS[0].id, period:null, shift:null, groups:[] });
+const newKid = g => { const G = group(g); return { group:g, name:'', age: Math.min(G.min + 1, G.max) }; };
+const syncGroups = () => { S.draft.groups = [...new Set(S.kids.map(k => k.group))]; };
+const S = {
+  screen:'home', hist:[],
+  draft: freshDraft(), kids: [],
+  cart: store.get('sc_cart', []),
+  pay:{ name:'', num:'', exp:'', cvc:'' }, errors:{},
+  bookings: store.get('sc_bookings', []),
+  lastOrder: null,
+};
+const saveCart = () => store.set('sc_cart', S.cart);
+
+/* ============ VIEW PARTS ============ */
+const topBar = (title, n) => `
+  <header class="topbar">
+    <div class="topbar-row">
+      <button class="btn btn-ghost btn-icon" data-a="back" aria-label="${t('goBack')}">${I.back}</button>
+      <div class="tb-txt"><span class="tb-step">${t('stepOf', n, t('steps')[n-1])}</span><h1>${title}</h1></div>
+    </div>
+    <div class="steps" aria-hidden="true">${t('steps').map((x, i) => `<div class="${i < n ? 'done' : ''} ${i === n - 1 ? 'cur' : ''}"><i></i><span>${x}</span></div>`).join('')}</div>
+  </header>`;
+
+const seasonCard = s => `
+  <button class="row-card" data-a="start" data-s="${s.id}" style="--tint:${s.tint};--ic:${s.ic}">
+    <span class="tile">${I[s.icon]}</span>
+    <span class="body">
+      <b>${sLabel(s)}</b>
+      <small>${range(s.periods[2].start, s.periods[2].end)} · ${W.weeks(s.periods[2].weeks)}</small>
+      <span class="badge ${s.hot ? 'badge-warning' : 'badge-success'}" style="align-self:flex-start;margin-top:4px">${L(s, 'tag')}</span>
+    </span>${I.chev}
+  </button>`;
+
+function ticket(g, o = {}){
+  const d = S.draft;
+  let side, spotTxt = '', isFull = false;
+  if (o.pick && d.period) {
+    const p = periodOf(d.season, d.period);
+    side = `<span class="t-price num">${price(g.id, d.season, d.period)}</span><span class="t-unit">${CUR[LANG]} · ${W.weeks(p.weeks)}</span>`;
+  } else {
+    side = `<span class="t-price num">${g.weekly}</span><span class="t-unit">${CUR[LANG]} ${t('perWeek')}</span>`;
+  }
+  if (o.pick && d.period && d.shift) {
+    const n = spots(d.season, d.period, d.shift, g.id), taken = CAP - n;
+    isFull = n === 0;
+    const dots = Array.from({ length:CAP }, (_, i) => `<i class="${i < taken ? 'on' : ''}"></i>`).join('');
+    spotTxt = `<span class="t-avail ${isFull ? 'is-full' : ''}"><span class="seat-dots" aria-hidden="true">${dots}</span>${isFull ? t('fullTag') : t('avail', n)}</span>`;
+  }
+  return `
+  <button class="ticket ${o.sel ? 'sel' : ''} ${isFull ? 'full' : ''}" style="--c:${g.color}" ${o.attrs || ''}>
+    <span class="t-main">
+      ${o.pick ? `<span class="t-check">${isFull ? I.lock : o.sel ? I.check : ''}</span>` : ''}
+      <span class="t-body">
+        <span class="t-name">${L(g, 'name')}</span>
+        <span class="t-meta">${t('ages', g.min, g.max)} · ${W.mins(g.mins)}</span>
+        <span class="t-focus">${L(g, 'focus')}</span>
+        ${spotTxt}
+      </span>
+    </span>
+    <span class="t-side">${side}</span>
+  </button>`;
+}
+
+/* Shown under a class that has no seats left: why, and where this age group still has room */
+function altLabel(a){
+  const d = S.draft, s = season(a.s), p = periodOf(a.s, a.p), sh = shift(a.sh);
+  if (a.s !== d.season) return `${sLabel(s)} · ${L(p, 'name')} · ${L(sh, 'name')}`;
+  if (a.p !== d.period) return `${L(p, 'name')} · ${L(sh, 'name')}`;
+  return `${L(sh, 'name')} · ${L(sh, 'dayLabel')} ${sh.time}`;
+}
+function fullBox(g){
+  const d = S.draft;
+  if (!d.period || !d.shift || spots(d.season, d.period, d.shift, g.id) > 0) return '';
+  const when = `${L(periodOf(d.season, d.period), 'name')} · ${L(shift(d.shift), 'name')}`;
+  const alts = alternatives(g.id, d.season, d.period, d.shift);
+  return `<div class="alert full-box" role="note">
+    ${I.alert}<div class="alert-title">${t('fullTitle', L(g, 'name'))}</div>
+    <div class="alert-desc">${t('fullMsg', when)}${alts.length ? ` ${t('availInstead')}` : ` ${t('noAlt')}`}</div>
+    ${alts.length ? `<div class="alt-list">${alts.map(a => `<button class="alt" data-a="alt" data-g="${g.id}" data-s="${a.s}" data-p="${a.p}" data-sh="${a.sh}">
+        <span>${altLabel(a)}</span><span class="badge badge-success">${t('left', a.n)}</span>${I.chev}</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+const famNote = () => `<div class="alert alert-accent">${I.sparkles}<div class="alert-title">${t('famTitle')}</div><div class="alert-desc">${t('famRule')}</div></div>`;
+
+const reminderBanner = nb => {
+  const g = group(nb.b.group);
+  return `<button class="row-card primary" data-a="tab" data-t="bookings">
+    <span class="tile">${I.bell}</span>
+    <span class="body"><small>${t('nextClass')} · ${until(nb.d)}</small><b>${esc(nb.b.child)} · ${fday(nb.d)}${CM()} ${shift(nb.b.shift).time}</b><small>${L(g, 'name')} · ${L(g, 'pool')}</small></span>${I.chev}
+  </button>`;
+};
+
+/* ============ VIEWS ============ */
+const views = {};
+
+views.home = () => {
+  const nb = nextBooking();
+  const tt = totals(S.cart);
+  return `
+  <section class="hero" id="hero">
+    <div class="hero-shade"></div>
+    <div class="hero-top">
+      <div class="brand"><span class="brand-mark">${I.wave}</span>${CLUB[LANG]}</div>
+      <div class="hero-actions">
+        <button class="btn btn-glass lang-btn" data-a="lang" lang="${AR() ? 'en' : 'ar'}" aria-label="${t('langLabel')}">${AR() ? 'EN' : 'ع'}</button>
+        <button class="btn btn-glass" data-a="tab" data-t="bookings" aria-label="${t('bellLabel')}">${I.bell}${S.bookings.length ? `<i class="dot-badge">${S.bookings.length}</i>` : ''}</button>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <span class="hero-badge"><i></i>${t('eyebrow')}</span>
+      <h1>${t('heroTitle')}</h1>
+      <p class="sub">${t('heroSub')}</p>
+      <div class="hero-ctas">
+        <button class="btn btn-lg btn-white" data-a="start">${t('bookClass')} ${I.arrow}</button>
+        <button class="btn btn-lg btn-white-outline" data-a="tab" data-t="classes">${t('seeClasses')}</button>
+      </div>
+    </div>
+  </section>
+  <section class="sheet">
+    <div class="pad">
+      ${S.cart.length ? `<button class="row-card warn" data-a="toReview"><span class="tile">${I.cal}</span><span class="body"><small>${t('unfinished')}</small><b>${W.kids(tt.n)} · ${fmt(tt.total)}</b></span>${I.chev}</button>` : ''}
+      ${nb ? reminderBanner(nb) : ''}
+      <div class="section" style="margin-top:${S.cart.length || nb ? 12 : 0}px">
+        <div class="section-head"><h2>${t('seasons')}</h2><span>${t('tapToBook')}</span></div>
+        ${SEASONS.map(seasonCard).join('')}
+      </div>
+      <div class="section">
+        <div class="section-head"><h2>${t('byAge')}</h2><button class="btn btn-ghost btn-sm" data-a="tab" data-t="classes">${t('seeAll')} ${I.chev}</button></div>
+        <div class="age-grid">${GROUPS.map(g => `<button class="age-card" style="--c:${g.color}" data-a="classStart" data-g="${g.id}"><i></i><b class="num">${g.min}–${g.max}</b><span>${L(g, 'name')}</span></button>`).join('')}</div>
+      </div>
+      ${famNote()}
+    </div>
+    <div class="spacer"></div>
+  </section>`;
+};
+
+views.classes = () => `
+  <header class="page-head"><h1>${t('classesTitle')}</h1><p>${t('classesSub')}</p></header>
+  <div class="pad" style="margin-top:12px">
+    ${GROUPS.map(g => ticket(g, { attrs:`data-a="classStart" data-g="${g.id}"` })).join('')}
+    ${famNote()}
+  </div>
+  <div class="spacer"></div>`;
+
+views.pick = () => {
+  const d = S.draft, s = season(d.season);
+  const n = d.groups.length;
+  const ready = d.period && d.shift && n;
+  const fullG = ready ? d.groups.filter(id => spots(d.season, d.period, d.shift, id) === 0) : [];
+  const full = fullG.length > 0;
+  let sum = `<p class="hint">${t('pickHint')}</p>`;
+  if (ready) {
+    const sh = shift(d.shift);
+    const names = GROUPS.filter(g => d.groups.includes(g.id)).map(g => L(g, 'name')).join(' + ');
+    const total = d.groups.reduce((a, id) => a + price(id, d.season, d.period), 0);
+    sum = full ? `<p class="hint">${t('fullAt', fullG.map(id => L(group(id), 'name')).join(t('and')))}</p>`
+               : `<div class="sum"><span>${names} · ${L(sh, 'dayLabel')} ${sh.time}</span><b class="num">${fmt(total)}</b></div>`;
+  }
+  const stepN = (done, nTxt) => `<span class="step-n ${done ? 'done' : ''}">${done ? I.check : nTxt}</span>`;
+  return `${topBar(t('pickTitle'), 1)}
+  <div class="pad">
+    <h3 class="q">${stepN(true, 1)}${t('season')}</h3>
+    <div class="tabs" role="tablist">${SEASONS.map(x => `<button class="tab ${x.id === d.season ? 'on' : ''}" role="tab" aria-selected="${x.id === d.season}" data-a="set" data-k="season" data-v="${x.id}">${sLabel(x)}</button>`).join('')}</div>
+
+    <h3 class="q" id="q-period">${stepN(d.period, 2)}${t('period')}</h3>
+    ${s.periods.map(p => `<button class="radio-card ${p.id === d.period ? 'on' : ''}" role="radio" aria-checked="${p.id === d.period}" data-a="set" data-k="period" data-v="${p.id}">
+        <span class="rd"></span><span class="body"><b>${L(p, 'name')}</b><small>${range(p.start, p.end)}</small></span><span class="badge badge-secondary">${W.weeks(p.weeks)}</span></button>`).join('')}
+
+    <h3 class="q" id="q-shift">${stepN(d.shift, 3)}${t('time')}</h3>
+    <div class="toggles">${SHIFTS.map(x => `<button class="toggle-card ${x.id === d.shift ? 'on' : ''}" role="radio" aria-checked="${x.id === d.shift}" data-a="set" data-k="shift" data-v="${x.id}">
+        ${I[x.icon]}<b>${L(x, 'name')}</b><span class="tm num">${x.time}</span><small>${L(x, 'dayLabel')}</small></button>`).join('')}</div>
+
+    <h3 class="q" id="q-group">${stepN(n, 4)}${t('ageGroups')}</h3>
+    <p class="desc">${t('groupsHint')}${d.period && d.shift ? '' : ` ${t('availHint')}`}</p>
+    ${GROUPS.map(g => ticket(g, { pick:true, sel: d.groups.includes(g.id), attrs:`role="checkbox" aria-checked="${d.groups.includes(g.id)}" data-a="set" data-k="group" data-v="${g.id}"` }) + fullBox(g)).join('')}
+  </div>
+  <div class="footer">${sum}<button class="btn btn-default btn-lg btn-block" data-a="toChild" ${ready && !full ? '' : 'disabled'}>${n > 1 ? t('contN', n) : t('cont')} ${I.arrow}</button></div>`;
+};
+
+const fitsK = k => { const g = group(k.group); return k.age >= g.min && k.age <= g.max; };
+function kidHint(){
+  const names = S.kids.map(k => k.name.trim().toLowerCase()), d = S.draft;
+  for (const gId of new Set(S.kids.map(k => k.group))) {
+    const free = spots(d.season, d.period, d.shift, gId), need = S.kids.filter(k => k.group === gId).length;
+    if (need > free) return t('hNoRoom', L(group(gId), 'name'), free);
+  }
+  if (S.kids.some(k => !fitsK(k))) return t('hCheckAge');
+  if (names.some(x => !x)) return S.kids.length > 1 ? t('hNameEach') : '';
+  if (new Set(names).size !== names.length) return t('hDiffNames');
+  return '';
+}
+const kidsOk = () => S.kids.length > 0 && !kidHint() && S.kids.every(k => k.name.trim());
+function updateKidFooter(){
+  const btn = $('#addBtn'), h = $('#kidHint');
+  if (btn) btn.disabled = !kidsOk();
+  if (h) h.textContent = kidHint();
+}
+
+function kidCard(k, i, saved){
+  const g = group(k.group), ok = fitsK(k), gn = L(g, 'name');
+  const better = GROUPS.find(x => k.age >= x.min && k.age <= x.max);
+  const nm = k.name.trim() ? esc(k.name.trim()) : t('thisChild');
+  const used = S.kids.filter((x, j) => j !== i).map(x => x.name.trim().toLowerCase());
+  const opts = saved.filter(sv => !used.includes(sv.name.toLowerCase()));
+  return `<section class="card card-pad kid" style="--c:${g.color}" aria-label="${t('childN', i + 1)}">
+    <div class="kid-head">
+      <span class="badge">${t('childN', i + 1)} · ${gn} · ${t('agesLower', g.min, g.max)}</span>
+      ${S.kids.length > 1 ? `<button class="btn btn-ghost btn-icon" data-a="removeKid" data-i="${i}" aria-label="${t('removeChild', i + 1)}">${I.trash}</button>` : ''}
+    </div>
+    ${opts.length ? `<div><span class="label">${t('yourKids')}</span><div class="chips">${opts.map(sv => `<button class="chip ${k.name.trim().toLowerCase() === sv.name.toLowerCase() ? 'on' : ''}" data-a="pickKid" data-i="${i}" data-n="${esc(sv.name)}" data-age="${sv.age}">${esc(sv.name)}${CM()} ${sv.age}</button>`).join('')}</div></div>` : ''}
+    <div>
+      <label class="label" for="kname-${i}">${t('firstName')}</label>
+      <input id="kname-${i}" class="field" data-in="kidName" data-i="${i}" value="${esc(k.name)}" placeholder="${t('eg')} ${t('names')[i % 4]}" autocomplete="off" autocapitalize="words" enterkeyhint="done" maxlength="24">
+    </div>
+    <div>
+      <span class="label">${t('age')}</span>
+      <div class="age-ctl">
+        <button class="btn btn-outline" data-a="age" data-i="${i}" data-d="-1" aria-label="${t('younger')}">${I.minus}</button>
+        <output aria-live="polite"><b class="num">${k.age}</b><small>${W.years(k.age)}</small></output>
+        <button class="btn btn-outline" data-a="age" data-i="${i}" data-d="1" aria-label="${t('older')}">${I.plus}</button>
+      </div>
+    </div>
+    ${ok ? `<div class="alert alert-success">${I.checkCircle}<div class="alert-title">${t('fitOkTitle')}</div><div class="alert-desc">${t('fitOk', gn, k.age)}</div></div>`
+         : `<div class="alert alert-warning">${I.alert}<div class="alert-title">${t('fitBadTitle')}</div><div class="alert-desc">${t('fitBad', nm, k.age, gn, g.min, g.max)}</div>
+              ${better ? `<button class="btn btn-default btn-sm" data-a="switchGroup" data-i="${i}" data-g="${better.id}">${t('switchTo', L(better, 'name'), better.min, better.max)}</button>` : ''}</div>`}
+  </section>`;
+}
+
+views.child = () => {
+  const d = S.draft, s = season(d.season), p = periodOf(d.season, d.period), sh = shift(d.shift);
+  const savedMap = new Map();
+  [...S.bookings, ...S.cart].forEach(b => savedMap.set(b.child.toLowerCase(), { name:b.child, age:b.age }));
+  const saved = [...savedMap.values()];
+  const n = S.kids.length;
+  return `${topBar(n > 1 ? `${t('childTitle')} (${n})` : t('childTitle'), 2)}
+  <div class="pad" style="margin-top:16px">
+    <div class="alert alert-accent">${I.cal}<div class="alert-title">${sLabel(s)} · ${L(p, 'name')}</div><div class="alert-desc">${L(sh, 'dayLabel')} · ${sh.time} · ${range(p.start, p.end)}</div></div>
+    ${S.kids.map((k, i) => kidCard(k, i, saved)).join('')}
+    <div><span class="label">${t('anotherSame')}</span>
+    <div class="chips">${d.groups.map(g => `<button class="chip" data-a="addKid" data-g="${g}">${I.plus}${L(group(g), 'name')}</button>`).join('')}</div></div>
+  </div>
+  <div class="footer"><p class="hint" id="kidHint">${kidHint()}</p><button class="btn btn-default btn-lg btn-block" id="addBtn" data-a="addChild" ${kidsOk() ? '' : 'disabled'}>${n > 1 ? t('addN', n) : t('addOne')}</button></div>`;
+};
+
+const itemCard = (it, i) => {
+  const g = group(it.group), s = season(it.season), p = periodOf(it.season, it.period), sh = shift(it.shift);
+  return `<div class="item" style="--c:${g.color}">
+    <span class="avatar">${esc(it.child.trim()[0].toUpperCase())}</span>
+    <div class="item-txt"><b>${esc(it.child)} <span class="badge badge-secondary">${t('ageShort', it.age)}</span></b>
+      <span>${L(g, 'name')} · ${sLabel(s)} · ${L(p, 'name')}</span>
+      <span>${L(sh, 'dayLabel')} · ${sh.time}–${endTime(sh.time, g.mins)}</span></div>
+    <div class="item-end"><b class="num">${fmt(it.price)}</b><button class="btn btn-ghost btn-icon" data-a="remove" data-i="${i}" aria-label="${t('remove', esc(it.child))}">${I.trash}</button></div>
+  </div>`;
+};
+
+views.review = () => {
+  if (!S.cart.length) return `${topBar(t('reviewTitle'), 3)}
+    <div class="empty"><div class="e-ic">${I.users}</div><h2>${t('emptyCart')}</h2><p>${t('emptyCartSub')}</p>
+    <button class="btn btn-default" data-a="start">${t('chooseClass')}</button></div>`;
+  const tt = totals(S.cart), pct = Math.round(tt.r * 100);
+  const msg = tt.n === 1 ? t('disc1') : tt.n === 2 ? t('disc2') : t('disc3');
+  return `${topBar(t('reviewTitle'), 3)}
+  <div class="pad" style="margin-top:16px">
+    <div class="card">${S.cart.map(itemCard).join('<hr class="sep">')}</div>
+    <button class="btn btn-outline btn-block" data-a="addAnother">${I.plus} ${t('addAnother')}</button>
+    <div class="card card-pad" style="display:flex;flex-direction:column;gap:12px">
+      <div class="section-head"><span class="card-title">${t('famTitle')}</span><span class="badge ${tt.r ? 'badge-success' : 'badge-secondary'}">${tt.r ? t('applied', pct) : t('notYet')}</span></div>
+      <div class="tiers">
+        <div class="tier ${tt.n === 1 ? 'cur' : ''} ${tt.n >= 1 ? 'hit' : ''}"><b class="num">1</b><small>${t('child')}</small><span>${t('fullPrice')}</span></div>
+        <div class="tier ${tt.n === 2 ? 'cur' : ''} ${tt.n >= 2 ? 'hit' : ''}"><b class="num">2</b><small>${t('twoKids')}</small><span>${t('off', 10)}</span></div>
+        <div class="tier ${tt.n >= 3 ? 'cur hit' : ''}"><b class="num">3+</b><small>${t('children')}</small><span>${t('off', 15)}</span></div>
+      </div>
+      <p class="card-desc" style="margin:0">${msg}</p>
+    </div>
+    <div class="card rows">
+      <div><span class="muted">${t('subtotal')}</span><span class="num">${fmt(tt.sub)}</span></div>
+      ${tt.d ? `<div class="save"><span>${t('famDisc', pct)}</span><span class="num">−${fmt(tt.d)}</span></div>` : ''}
+      <div class="grand"><span>${t('total')}</span><span class="num">${fmt(tt.total)}</span></div>
+    </div>
+  </div>
+  <div class="footer"><button class="btn btn-default btn-lg btn-block" data-a="toPay">${t('toPay')} ${I.arrow}</button></div>`;
+};
+
+const fld = (k, label, attrs, icon) => `
+  <div class="fld ${S.errors[k] ? 'err' : ''}">
+    <label class="label" for="f-${k}">${label}</label>
+    ${icon ? `<div class="input-wrap">${icon}` : ''}<input id="f-${k}" class="field" data-in="${k}" value="${esc(S.pay[k])}" ${attrs}>${icon ? '</div>' : ''}
+    <div class="err-msg">${S.errors[k] ? t(S.errors[k]) : ''}</div>
+  </div>`;
+
+views.pay = () => {
+  const tt = totals(S.cart);
+  return `${topBar(t('payTitle'), 4)}
+  <div class="pad" style="margin-top:16px">
+    <div class="card pay-total"><small>${t('totalToPay')}</small><b class="num">${fmt(tt.total)}</b>
+      <span>${W.kids(tt.n)} · ${W.classes(S.cart.length)}${tt.d ? ` · ${t('youSave', fmt(tt.d))}` : ''}</span></div>
+    <div class="card card-pad form">
+      <span class="card-title">${t('cardDetails')}</span>
+      ${fld('name', t('nameOnCard'), `autocomplete="cc-name" placeholder="${t('fullName')}"`)}
+      ${fld('num', t('cardNum'), 'inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"', I.card)}
+      <div class="row2">
+        ${fld('exp', t('expiry'), 'inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY"')}
+        ${fld('cvc', t('cvc'), 'inputmode="numeric" autocomplete="cc-csc" placeholder="123"')}
+      </div>
+    </div>
+    <div class="alert">${I.shield}<div class="alert-title">${t('secure')}</div><div class="alert-desc">${t('demo')}</div></div>
+  </div>
+  <div class="footer"><button class="btn btn-default btn-lg btn-block" data-a="pay">${I.lock} ${t('payBtn', fmt(tt.total))}</button></div>`;
+};
+
+views.success = () => {
+  const o = S.lastOrder;
+  return `<div class="success">
+    <div class="success-head">
+      <svg class="check-anim" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34"/><path d="M23 37l9 9 18-19"/></svg>
+      <h1>${t('paidTitle')}</h1>
+      <p class="amount num" style="margin:0">${t('paid', fmt(o.total))}</p>
+      <span class="badge badge-outline">${t('ref')} <span class="num">${o.ref}</span>${o.discount ? ` · ${t('saved', fmt(o.discount))}` : ''}</span>
+    </div>
+    <div class="pad" style="margin-top:8px">
+      <div class="card">${o.items.map(b => { const g = group(b.group), n = nextSession(b);
+        return `<div class="item" style="--c:${g.color}"><span class="avatar">${esc(b.child[0].toUpperCase())}</span>
+        <div class="item-txt"><b>${esc(b.child)} · ${L(g, 'name')}</b><span>${t('firstClass')}: ${n ? `${fday(n)}${CM()} ${shift(b.shift).time}` : '—'}</span></div></div>`; }).join('<hr class="sep">')}</div>
+      <div class="alert alert-accent">${I.bell}<div class="alert-title">${t('remindersTitle')}</div><div class="alert-desc">${t('remindersOn')}</div></div>
+      <button class="btn btn-default btn-lg btn-block" data-a="tab" data-t="bookings">${t('seeBookings')}</button>
+      <button class="btn btn-outline btn-lg btn-block" data-a="tab" data-t="home">${t('backHome')}</button>
+    </div>
+  </div>`;
+};
+
+const bookingCard = b => {
+  const g = group(b.group), s = season(b.season), p = periodOf(b.season, b.period), sh = shift(b.shift), n = nextSession(b);
+  return `<article class="card bk" style="--c:${g.color}">
+    <div class="bk-top"><span class="avatar">${esc(b.child[0].toUpperCase())}</span>
+      <div><b>${esc(b.child)}</b><small>${L(g, 'name')} · ${t('agesLower', g.min, g.max)}</small></div><span class="badge badge-success">${I.check}${t('paidTag')}</span></div>
+    <div class="bk-rows">
+      <div>${I.cal}<span>${sLabel(s)} · ${L(p, 'name')}<br><small>${range(p.start, p.end)} · ${W.weeks(p.weeks)}</small></span></div>
+      <div>${I.clock}<span>${L(sh, 'dayLabel')} · ${sh.time}–${endTime(sh.time, g.mins)}<br><small>${t('minClass', g.mins)}</small></span></div>
+      <div>${I.pin}<span>${L(g, 'pool')}</span></div>
+      <div>${I.star}<span>${n ? `${t('nextAt', fday(n))} <small>· ${until(n)}</small>` : t('seasonDone')}</span></div>
+    </div>
+    <hr class="sep">
+    <div class="bk-section">
+      <p class="label">${I.bell} ${t('reminders')}</p>
+      <button class="switch-row ${b.rem.eve ? 'on' : ''}" role="switch" aria-checked="${b.rem.eve}" data-a="rem" data-id="${b.id}" data-k="eve"><span>${t('remEve')}</span><i class="switch"></i></button>
+      <button class="switch-row ${b.rem.hour ? 'on' : ''}" role="switch" aria-checked="${b.rem.hour}" data-a="rem" data-id="${b.id}" data-k="hour"><span>${t('remHour')}</span><i class="switch"></i></button>
+    </div>
+    <hr class="sep">
+    <div class="bk-section">
+      <p class="label">${t('bringTitle')}</p>
+      <div class="bring">${BRING[LANG].map(x => `<span class="badge badge-secondary">${x}</span>`).join('')}</div>
+      ${CAN_DOWNLOAD ? `<button class="btn btn-outline btn-block" style="margin-top:12px" data-a="ics" data-id="${b.id}">${I.calPlus} ${t('addCal')}</button>` : ''}
+    </div>
+  </article>`;
+};
+
+views.bookings = () => {
+  if (!S.bookings.length) return `
+    <header class="page-head"><h1>${t('bookingsTitle')}</h1><p>${t('bookingsSub')}</p></header>
+    <div class="empty"><div class="e-ic">${I.cal}</div><h2>${t('noBookings')}</h2><p>${t('noBookingsSub')}</p>
+    <button class="btn btn-default" data-a="start">${t('bookClass')}</button></div>`;
+  const nb = nextBooking();
+  const n = new Set(S.bookings.map(b => b.child.toLowerCase())).size;
+  let next = '';
+  if (nb) {
+    const g = group(nb.b.group), sh = shift(nb.b.shift);
+    const anyOn = nb.b.rem.eve || nb.b.rem.hour;
+    const remAt = nb.b.rem.eve ? `${fday(eveBefore(nb.d))}${CM()} ${t('pm7')}` : nb.b.rem.hour ? t('hourBefore') : '';
+    next = `<div class="card next-card">
+      <small>${t('nextClass')}</small>
+      <h2>${esc(nb.b.child)} · ${L(g, 'name')}</h2>
+      <div class="when">${fday(nb.d)} · <span class="num">${sh.time}–${endTime(sh.time, g.mins)}</span></div>
+      <span class="badge">${until(nb.d)}</span>
+      <div class="rm">${I.bell}<span>${anyOn ? t('reminderAt', remAt) : t('remOff')}</span></div>
+    </div>`;
+  }
+  return `
+  <header class="page-head"><h1>${t('bookingsTitle')}</h1><p>${W.kids(n)} · ${W.classes(S.bookings.length)}</p></header>
+  <div class="pad" style="margin-top:12px">
+    ${next}
+    ${S.bookings.map(bookingCard).join('')}
+    <button class="btn btn-ghost danger" data-a="reset">${I.trash} ${t('clear')}</button>
+  </div>
+  <div class="spacer"></div>`;
+};
+
+/* ============ RENDER ============ */
+const TABS = [['home', 'home'], ['classes', 'book'], ['bookings', 'cal']];
+function renderTabs(){
+  const show = TABS.some(x => x[0] === S.screen);
+  tabbar.classList.toggle('hide', !show);
+  if (!show) return;
+  tabbar.innerHTML = TABS.map(([id, icon]) => `<button class="${S.screen === id ? 'on' : ''}" data-a="tab" data-t="${id}" ${S.screen === id ? 'aria-current="page"' : ''}>${I[icon]}<span>${t('tabs')[id]}</span>${id === 'bookings' && S.bookings.length && S.screen !== id ? '<i class="badge-dot"></i>' : ''}</button>`).join('');
+}
+function mountHero(){ const el = document.getElementById('hero'); if (el && window.Hero) window.Hero.mount(el); }
+const appEl = $('#app');
+function applyLang(){
+  appEl.dir = AR() ? 'rtl' : 'ltr';
+  appEl.lang = LANG;
+  document.documentElement.lang = LANG;
+  $('#processingText').textContent = t('processing');
+}
+function render(dir){
+  screenEl.innerHTML = views[S.screen]();
+  screenEl.scrollTop = 0;
+  screenEl.classList.remove('in-fwd', 'in-back');
+  void screenEl.offsetWidth;
+  if (dir) screenEl.classList.add(dir === 'back' ? 'in-back' : 'in-fwd');
+  renderTabs();
+  updateSbar();
+  if (S.screen === 'home') mountHero(); else if (window.Hero) window.Hero.pause();
+}
+function updateSbar(){ appEl.classList.toggle('sb-light', S.screen === 'home' && screenEl.scrollTop < 500); }
+screenEl.addEventListener('scroll', updateSbar, { passive:true });
+/* Fit the 402 x 874 pt iPhone 17 Pro frame inside the window on desktop */
+function fitDevice(){
+  const dev = document.querySelector('.device');
+  if (innerWidth < 520) { dev.style.transform = ''; return; }
+  const s = Math.min(1, (innerHeight - 24) / 894, (innerWidth - 24) / 422);
+  dev.style.transform = s < 1 ? `scale(${s})` : '';
+}
+addEventListener('resize', fitDevice);
+fitDevice();
+function rerender(){ const y = screenEl.scrollTop; screenEl.innerHTML = views[S.screen](); screenEl.scrollTop = y; renderTabs(); }
+function go(scr, reset){
+  if (reset) S.hist = []; else if (S.screen !== scr) S.hist.push(S.screen);
+  S.screen = scr; render('fwd');
+}
+/* shadcn AlertDialog */
+function openDialog(html){ const l = $('#dialogLayer'); l.innerHTML = html; l.classList.add('show'); const b = l.querySelector('[data-autofocus]'); if (b) b.focus(); }
+function closeDialog(){ const l = $('#dialogLayer'); l.classList.remove('show'); l.innerHTML = ''; }
+
+/* ============ ACTIONS ============ */
+const A = {
+  lang: () => { LANG = AR() ? 'en' : 'ar'; store.set('sc_lang', LANG); applyLang(); render(); },
+  tab: ({ t:to }) => go(to, true),
+  back: () => { S.screen = S.hist.pop() || 'home'; render('back'); },
+  start: ({ s }) => { S.draft = freshDraft(s || S.draft.season); S.kids = []; go('pick'); },
+  classStart: ({ g }) => { S.draft = freshDraft(S.draft.season); S.draft.groups = [g]; S.kids = []; go('pick'); },
+  toReview: () => go('review'),
+  set: ({ k, v }) => {
+    const d = S.draft;
+    if (k === 'group') {
+      const at = d.groups.indexOf(v);
+      if (at >= 0) d.groups.splice(at, 1);
+      else {
+        if (d.period && d.shift && spots(d.season, d.period, d.shift, v) === 0) { toast(t('tFullPick', L(group(v), 'name')), 'warning'); return; }
+        d.groups.push(v);
+      }
+      rerender(); return;
+    }
+    d[k] = v; rerender();
+    const next = { period: !d.shift && 'q-shift', shift: !d.groups.length && 'q-group' }[k];
+    const el = next && document.getElementById(next);
+    if (el) screenEl.scrollTo({ top: el.offsetTop - 150, behavior: 'smooth' });
+  },
+  alt: ({ g, s, p, sh }) => {
+    const label = altLabel({ s, p, sh });
+    const d = S.draft; d.season = s; d.period = p; d.shift = sh;
+    if (!d.groups.includes(g)) d.groups.push(g);
+    rerender(); toast(t('tMoved', label), 'success');
+    const el = document.getElementById('q-group'); if (el) screenEl.scrollTo({ top: el.offsetTop - 150, behavior: 'smooth' });
+  },
+  toChild: () => {
+    const kept = (S.kids || []).filter(k => S.draft.groups.includes(k.group));
+    S.draft.groups.forEach(g => { if (!kept.some(k => k.group === g)) kept.push(newKid(g)); });
+    S.kids = kept; go('child');
+  },
+  age: ({ d, i }) => { const k = S.kids[i]; k.age = Math.min(17, Math.max(3, k.age + Number(d))); rerender(); },
+  pickKid: ({ n, age, i }) => { Object.assign(S.kids[i], { name:n, age:Number(age) }); rerender(); },
+  switchGroup: ({ g, i }) => {
+    if (spots(S.draft.season, S.draft.period, S.draft.shift, g) === 0) { toast(t('tFull', L(group(g), 'name')), 'warning'); return; }
+    S.kids[i].group = g; syncGroups(); rerender(); toast(t('tSwitched', L(group(g), 'name')), 'success');
+  },
+  addKid: ({ g }) => {
+    const d = S.draft, inGroup = S.kids.filter(k => k.group === g).length;
+    if (inGroup + 1 > spots(d.season, d.period, d.shift, g)) { toast(t('tNoRoom', L(group(g), 'name')), 'warning'); return; }
+    S.kids.push(newKid(g)); syncGroups(); rerender();
+    const el = document.getElementById(`kname-${S.kids.length - 1}`);
+    if (el) { screenEl.scrollTo({ top: el.closest('.kid').offsetTop - 150, behavior: 'smooth' }); }
+  },
+  removeKid: ({ i }) => { S.kids.splice(Number(i), 1); syncGroups(); rerender(); },
+  addChild: () => {
+    if (!kidsOk()) return;
+    const d = S.draft;
+    const clash = S.kids.find(k => S.cart.some(c => c.child.toLowerCase() === k.name.trim().toLowerCase() && c.season === d.season));
+    if (clash) { toast(t('tAlready', clash.name.trim(), L(season(d.season), 'name')), 'warning'); return; }
+    const before = childCount(S.cart);
+    S.kids.forEach(k => S.cart.push({ child:k.name.trim(), age:k.age, season:d.season, period:d.period, shift:d.shift, group:k.group, price: price(k.group, d.season, d.period) }));
+    saveCart();
+    const added = S.kids.length; S.kids = [];
+    S.hist = ['home']; S.screen = 'review'; render('fwd');
+    const n = childCount(S.cart);
+    if (n >= 3 && before < 3) toast(t('t15'), 'success');
+    else if (n === 2 && before < 2) toast(t('t10'), 'success');
+    else toast(added > 1 ? t('tAddedN', added) : t('tAdded1'), 'success');
+  },
+  addAnother: () => { S.draft = { ...S.draft, groups:[] }; S.kids = []; go('pick'); },
+  remove: ({ i }) => { const it = S.cart.splice(Number(i), 1)[0]; saveCart(); rerender(); toast(t('tRemoved', it.child)); },
+  toPay: () => { S.errors = {}; go('pay'); },
+  pay: () => {
+    const p = S.pay, e = {};
+    if (p.name.trim().length < 2) e.name = 'eName';
+    const digits = p.num.replace(/\D/g, '');
+    if (digits.length < 13) e.num = 'eNum';
+    const m = p.exp.match(/^(\d{2})\/(\d{2})$/);
+    if (!m || +m[1] < 1 || +m[1] > 12) e.exp = 'eExp';
+    else { const now = new Date(); const y = 2000 + +m[2]; if (y < now.getFullYear() || (y === now.getFullYear() && +m[1] < now.getMonth() + 1)) e.exp = 'eExpired'; }
+    if (!/^\d{3,4}$/.test(p.cvc)) e.cvc = 'eCvc';
+    S.errors = e;
+    if (Object.keys(e).length) { rerender(); toast(t('checkFields'), 'warning'); return; }
+    const ov = $('#processing'); ov.classList.add('show');
+    setTimeout(() => {
+      const tt = totals(S.cart);
+      const ref = 'SC-' + Math.floor(10000 + Math.random() * 89999);
+      const items = S.cart.map((it, i) => ({ ...it, id: ref + '-' + i, ref, rem:{ eve:true, hour:true } }));
+      S.bookings = [...S.bookings, ...items]; store.set('sc_bookings', S.bookings);
+      S.lastOrder = { ref, total:tt.total, discount:tt.d, items };
+      S.cart = []; saveCart(); S.pay = { name:'', num:'', exp:'', cvc:'' };
+      ov.classList.remove('show');
+      S.hist = []; S.screen = 'success'; render('fwd');
+    }, 1600);
+  },
+  rem: ({ id, k }) => {
+    const b = S.bookings.find(x => x.id === id); b.rem[k] = !b.rem[k];
+    store.set('sc_bookings', S.bookings); rerender();
+    toast(b.rem[k] ? t('tRemOn') : t('tRemOff'), b.rem[k] ? 'success' : 'default');
+  },
+  ics: ({ id }) => {
+    const b = S.bookings.find(x => x.id === id), g = group(b.group), sh = shift(b.shift), p = periodOf(b.season, b.period);
+    const first = sessions(b)[0]; if (!first) return;
+    const dt = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+    const [h, m] = sh.time.split(':').map(Number); const eveMins = h * 60 + m + 5 * 60;
+    const alarm = (trig, txt) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${txt}`, `TRIGGER:${trig}`, 'END:VALARM'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Swim Club//Booking//EN', 'BEGIN:VEVENT',
+      `UID:${b.id}@swimclub`, `DTSTAMP:${dt(new Date())}`, `DTSTART:${dt(first)}`, `DTEND:${dt(new Date(first.getTime() + g.mins * 60000))}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${sh.days.map(x => ['SU','MO','TU','WE','TH','FR','SA'][x]).join(',')};UNTIL=${p.end.replace(/-/g, '')}T235959`,
+      `SUMMARY:${b.child} – ${L(g, 'name')}`, `LOCATION:${CLUB[LANG]} – ${L(g, 'pool')}`, `DESCRIPTION:${BRING[LANG].join('\\, ')}`,
+      ...(b.rem.eve ? alarm(`-PT${Math.floor(eveMins / 60)}H${eveMins % 60}M`, `${b.child} – ${L(g, 'name')}`) : []),
+      ...(b.rem.hour ? alarm('-PT1H', `${b.child} – ${L(g, 'name')}`) : []),
+      'END:VEVENT', 'END:VCALENDAR'];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type:'text/calendar' }));
+    a.download = `${b.child}-swimming.ics`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(t('tCal'), 'success');
+  },
+  reset: () => openDialog(`<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgD">
+      <h2 id="dlgT">${t('clearTitle')}</h2><p id="dlgD">${t('clearDesc')}</p>
+      <div class="dialog-actions"><button class="btn btn-outline" data-a="closeDialog" data-autofocus>${t('cancel')}</button><button class="btn btn-destructive" data-a="resetConfirm">${t('confirmClear')}</button></div>
+    </div>`),
+  resetConfirm: () => { closeDialog(); S.bookings = []; store.set('sc_bookings', []); rerender(); toast(t('tCleared'), 'success'); },
+  closeDialog: (ds, el, e) => { if (el.id === 'dialogLayer' && e.target !== el) return; closeDialog(); },
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const fn = A[b.dataset.a]; if (fn) fn(b.dataset, b, e);
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset.in; if (!k) return;
+  let v = e.target.value;
+  if (k === 'kidName') { S.kids[Number(e.target.dataset.i)].name = v; updateKidFooter(); return; }
+  if (k === 'num') v = v.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+  if (k === 'exp') { const d = v.replace(/\D/g, '').slice(0, 4); v = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; }
+  if (k === 'cvc') v = v.replace(/\D/g, '').slice(0, 4);
+  e.target.value = v; S.pay[k] = v;
+  if (S.errors[k]) { delete S.errors[k]; e.target.closest('.fld').classList.remove('err'); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#dialogLayer').classList.contains('show')) closeDialog();
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.in === 'kidName') e.target.blur();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!window.Hero) return;
+  if (document.hidden) window.Hero.pause(); else if (S.screen === 'home') mountHero();
+});
+window.addEventListener('hero-ready', () => { if (S.screen === 'home') mountHero(); });
+
+applyLang();
+render();
+</script>
+
+<!-- ============ 3D HERO: kids diving into the pool ============ -->
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const SURF = 6, DENS = 0.052;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let R, scene, cam, host, ro, raf = 0, running = false, failed = false, last = 0, time = 0;
+let floorMat, surfMat, pts, kids = [];
+const fogCol = new THREE.Color('#0a56a3');
+const splash = [0,1,2,3].map(() => new THREE.Vector3(0, 0, 0));
+
+const VS = `varying vec2 vUv; varying vec3 vW;
+void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+
+const FOG = `float d = length(vW - cameraPosition); float ff = 1.0 - exp(-uDen * uDen * d * d);`;
+
+const FLOOR_FS = `uniform float uTime, uDen; uniform vec3 uFog, uA, uB, uC, uG, uLane;
+varying vec3 vW;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float caus(vec2 p, float t){
+  vec2 q = p; float c = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    q += vec2(sin(q.y * 1.3 + t * 0.8 + fi * 1.7), cos(q.x * 1.1 - t * 0.6 + fi * 2.3)) * 0.55;
+    c += 0.09 / (abs(sin(q.x * 1.5) * sin(q.y * 1.5)) + 0.09);
+  }
+  return c / 3.0;
+}
+void main(){
+  vec2 p = vW.xz * 2.4; vec2 id = floor(p), f = fract(p);
+  float n = h(id);
+  vec3 col = n < 0.5 ? mix(uA, uB, n * 2.0) : mix(uB, uC, (n - 0.5) * 2.0);
+  float e = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+  col = mix(uG, col, smoothstep(0.02, 0.08, e));
+  float lx = abs(fract(vW.x / 3.4 + 0.5) - 0.5) * 3.4;
+  col = mix(col, uLane, (1.0 - smoothstep(0.16, 0.2, lx)) * 0.9);
+  float c = caus(vW.xz * 0.9, uTime);
+  col += vec3(0.55, 0.85, 1.0) * pow(c, 3.0) * 0.8;
+  ${FOG}
+  gl_FragColor = vec4(mix(col, uFog, ff), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const SURF_FS = `uniform float uTime, uDen; uniform vec3 uFog, uTop, uDeep; uniform vec3 uS[4];
+varying vec3 vW;
+void main(){
+  vec2 p = vW.xz;
+  float w = sin(p.x * 1.4 + uTime * 1.2) * sin(p.y * 1.7 - uTime) + 0.5 * sin((p.x - p.y) * 2.6 + uTime * 1.8) + 0.25 * sin(p.x * 5.3 - uTime * 2.4 + p.y * 3.1);
+  vec3 col = mix(uDeep, uTop, 0.55 + 0.25 * w);
+  col += vec3(1.0) * smoothstep(0.9, 1.5, w) * 0.4;
+  for (int i = 0; i < 4; i++) {
+    float s = uS[i].z;
+    float dd = length(p - uS[i].xy);
+    float rad = 0.5 + (1.0 - s) * 1.8;
+    float foam = smoothstep(rad, rad * 0.25, dd) * s * (0.75 + 0.25 * sin(dd * 10.0 - uTime * 8.0));
+    col = mix(col, vec3(1.0), clamp(foam, 0.0, 1.0));
+  }
+  ${FOG}
+  gl_FragColor = vec4(mix(col, uFog, ff), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const RAY_FS = `uniform float uTime, uSeed; varying vec2 vUv;
+void main(){ float x = sin(vUv.x * 3.14159); float a = pow(vUv.y, 1.6) * x * x * (0.55 + 0.45 * sin(uTime * 0.7 + uSeed * 6.0)); gl_FragColor = vec4(0.75, 0.92, 1.0, a * 0.2); }`;
+
+const PT_VS = `attribute float aSize; attribute float aAlpha; varying float vA; uniform float uPR;
+void main(){ vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uPR * (260.0 / -mv.z); gl_Position = projectionMatrix * mv; }`;
+const PT_FS = `varying float vA;
+void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if (d > 0.5) discard;
+  float rim = smoothstep(0.5, 0.4, d) * (0.25 + 0.75 * smoothstep(0.15, 0.45, d));
+  float hl = smoothstep(0.14, 0.0, length(c - vec2(-0.15, -0.15)));
+  gl_FragColor = vec4(0.92, 0.98, 1.0, (rim * 0.8 + hl) * vA); }`;
+
+/* ---------- particles (bubbles + splash foam) ---------- */
+const N = 900;
+const P = { pos:new Float32Array(N*3), vel:new Float32Array(N*3), life:new Float32Array(N), max:new Float32Array(N), size:new Float32Array(N), alpha:new Float32Array(N), kind:new Uint8Array(N), head:0 };
+function emit(x, y, z, vx, vy, vz, life, size, kind){
+  const i = P.head; P.head = (P.head + 1) % N;
+  P.pos.set([x, y, z], i*3); P.vel.set([vx, vy, vz], i*3);
+  P.life[i] = P.max[i] = life; P.size[i] = size; P.kind[i] = kind;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+function updateParticles(dt){
+  for (let i = 0; i < N; i++) {
+    if (P.life[i] <= 0) { P.alpha[i] = 0; continue; }
+    P.life[i] -= dt;
+    const j = i * 3, v = P.vel;
+    if (P.kind[i] === 0) { v[j+1] = Math.min(v[j+1] + 1.4 * dt, 1.8); v[j] *= 0.985; v[j+2] *= 0.985; P.pos[j] += Math.sin(time * 6 + i) * 0.004; }
+    else { v[j] *= 0.93; v[j+1] = v[j+1] * 0.93 + 0.12 * dt; v[j+2] *= 0.93; }
+    P.pos[j] += v[j] * dt; P.pos[j+1] += v[j+1] * dt; P.pos[j+2] += v[j+2] * dt;
+    if (P.pos[j+1] > SURF - 0.04) P.life[i] = 0;
+    const age = P.max[i] - P.life[i];
+    P.alpha[i] = Math.max(0, Math.min(1, age / 0.15) * Math.min(1, P.life[i] / (P.max[i] * 0.35)));
+  }
+  pts.geometry.attributes.position.needsUpdate = true;
+  pts.geometry.attributes.aAlpha.needsUpdate = true;
+  pts.geometry.attributes.aSize.needsUpdate = true;
+}
+
+/* ---------- kid figures ----------
+   Local axes: +Y = head direction, +Z = back, -Z = belly/face. Built at real child proportions (~1.3 m). */
+const KU = { uTime:{ value:0 }, uViewUp:{ value:new THREE.Vector3(0, 1, 0) } };
+const CAUS_GLSL = `float caus(vec2 p, float t){
+  vec2 q = p; float c = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    q += vec2(sin(q.y * 1.3 + t * 0.8 + fi * 1.7), cos(q.x * 1.1 - t * 0.6 + fi * 2.3)) * 0.55;
+    c += 0.09 / (abs(sin(q.x * 1.5) * sin(q.y * 1.5)) + 0.09);
+  }
+  return c / 3.0;
+}`;
+/* Wet-looking physical material with moving water-light (caustics) on surfaces that face the surface */
+function wetMat(params){
+  const m = new THREE.MeshPhysicalMaterial(params);
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uTime = KU.uTime; sh.uniforms.uViewUp = KU.uViewUp;
+    sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float uTime; uniform vec3 uViewUp; varying vec3 vWPos;\n' + CAUS_GLSL + '\n' +
+      sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  { float cz = caus(vWPos.xz * 1.1 + vWPos.y * 0.35, uTime);
+    float up = clamp(dot(normal, uViewUp), 0.0, 1.0);
+    totalEmissiveRadiance += vec3(0.5, 0.8, 1.0) * diffuseColor.rgb * pow(cz, 3.0) * up * 0.9; }`);
+  };
+  return m;
+}
+const cap = (r, len, mat) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 8, 16), mat);
+const V2 = (x, y) => new THREE.Vector2(x, y);
+const TORSO = [V2(0,-0.07),V2(0.1,-0.06),V2(0.124,-0.01),V2(0.125,0.06),V2(0.119,0.14),V2(0.124,0.22),V2(0.132,0.3),V2(0.135,0.36),V2(0.12,0.405),V2(0.07,0.435),V2(0.045,0.45),V2(0,0.455)];
+const ONE_PIECE = [V2(0,-0.076),V2(0.105,-0.066),V2(0.129,-0.01),V2(0.13,0.06),V2(0.124,0.14),V2(0.129,0.22),V2(0.137,0.3),V2(0.139,0.335),V2(0,0.335)];
+const TRUNKS = [V2(0,-0.08),V2(0.106,-0.07),V2(0.13,-0.01),V2(0.13,0.075),V2(0,0.075)];
+function lathe(pts, mat){ const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), mat); m.scale.set(1.22, 1, 0.76); return m; }
+function joint(parent, x, y, z){ const j = new THREE.Group(); j.position.set(x, y, z); parent.add(j); return j; }
+
+function makeKid(o){
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const skin = wetMat({ color:o.skin, roughness:0.42, clearcoat:0.4, clearcoatRoughness:0.28 });
+  const suit = wetMat({ color:o.suit, roughness:0.5, clearcoat:0.35, clearcoatRoughness:0.4, sheen:0.6, sheenColor:new THREE.Color(o.suit) });
+  const capM = wetMat({ color:o.cap, roughness:0.22, clearcoat:1, clearcoatRoughness:0.15 });
+  const lens = new THREE.MeshPhysicalMaterial({ color:o.lens || '#1a2a3a', roughness:0.05, metalness:0.6, clearcoat:1 });
+
+  body.add(lathe(TORSO, skin));
+  body.add(lathe(o.girl ? ONE_PIECE : TRUNKS, suit));
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.048, 0.09, 16), skin); neck.position.y = 0.47; body.add(neck);
+
+  const headJ = joint(body, 0, 0.5, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.09, 28, 20), skin); head.scale.set(0.88, 1.12, 1); head.position.y = 0.095; headJ.add(head);
+  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), skin); jaw.scale.set(1, 0.9, 1); jaw.position.set(0, 0.04, -0.03); headJ.add(jaw);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), skin); nose.position.set(0, 0.078, -0.088); headJ.add(nose);
+  for (const sx of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), skin); ear.scale.set(0.5, 1.2, 0.9); ear.position.set(sx * 0.079, 0.095, 0.0); headJ.add(ear); }
+  const swimCap = new THREE.Mesh(new THREE.SphereGeometry(0.096, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), capM);
+  swimCap.scale.set(0.92, 1.12, 1.03); swimCap.position.set(0, 0.105, 0.008); swimCap.rotation.x = 0.42; headJ.add(swimCap);
+  for (const sx of [-1, 1]) {
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.023, 14, 10), lens); l.scale.set(1.25, 0.85, 0.55); l.position.set(sx * 0.031, 0.104, -0.083); headJ.add(l);
+  }
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.005, 6, 32), lens); strap.rotation.x = Math.PI / 2 - 0.12; strap.scale.set(0.92, 1.03, 1); strap.position.y = 0.104; headJ.add(strap);
+
+  const arm = sx => {
+    const delt = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), skin); delt.scale.set(1, 1.1, 0.9); delt.position.set(sx * 0.145, 0.375, 0); body.add(delt);
+    const sh = joint(body, sx * 0.152, 0.37, 0);
+    const ua = cap(0.041, 0.17, skin); ua.position.y = 0.122; sh.add(ua);
+    const el = joint(sh, 0, 0.245, 0);
+    const fa = cap(0.034, 0.16, skin); fa.position.y = 0.112; el.add(fa);
+    const wr = joint(el, 0, 0.225, 0);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), skin); hand.scale.set(1, 1.9, 0.45); hand.position.y = 0.065; wr.add(hand);
+    return { sh, el, hand };
+  };
+  const leg = sx => {
+    const hip = joint(body, sx * 0.066, -0.03, 0);
+    const th = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.046, 0.3, 18), skin); th.position.y = -0.15; hip.add(th);
+    const hipBall = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), skin); hip.add(hipBall);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.047, 14, 10), skin); knee.position.y = -0.305; hip.add(knee);
+    if (!o.girl) { const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.067, 0.061, 0.11, 18), suit); sleeve.position.y = -0.05; hip.add(sleeve); }
+    const kn = joint(hip, 0, -0.31, 0);
+    const ca = cap(0.043, 0.2, skin); ca.position.y = -0.143; kn.add(ca);
+    const an = joint(kn, 0, -0.29, 0);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), skin); foot.scale.set(0.85, 2.1, 0.62); foot.position.set(0, -0.07, -0.012); an.add(foot);
+    return { hip, kn, an, foot };
+  };
+  const L = arm(-1), Rr = arm(1), LL = leg(-1), RL = leg(1);
+  root.userData = { body, headJ, L, R:Rr, LL, RL };
+  root.scale.setScalar(1.75);
+  return root;
+}
+const KIDS = [
+  { x:-1.5, z:-1.0, ex:-2.4, off:0.0, suit:'#ff6a1f', cap:'#ffd23a', skin:'#c47f55', lens:'#2a3d1a' },
+  { x: 0.1, z:-2.0, ex: 0.9, off:1.6, suit:'#e8336d', cap:'#ffffff', skin:'#7a4a2c', girl:true, lens:'#3a1a2e' },
+  { x: 1.6, z:-0.6, ex: 2.6, off:3.1, suit:'#10a898', cap:'#ff8a00', skin:'#e2a47e', lens:'#1a2a3a' },
+];
+const CYCLE = 8.5, DIVE = 6.5, UP = new THREE.Vector3(0, 1, 0);
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _z = new THREE.Vector3(), _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+
+/* Pose the swimmer: streamline at entry -> underwater dolphin kick -> freestyle with flutter kick and body roll */
+function poseKid(k, u, t){
+  const p = k.g.userData, ph = t * 0.85 + k.o.off;
+  const dw = sstep(0.07, 0.15, u) * (1 - sstep(0.4, 0.5, u));
+  const fw = sstep(0.42, 0.54, u);
+  [p.L, p.R].forEach((a, i) => {
+    const sx = i ? 1 : -1, f = ((ph + i * 0.5) % 1 + 1) % 1;
+    a.sh.rotation.x = -f * Math.PI * 2 * fw;
+    a.sh.rotation.z = sx * -(0.3 - 0.16 * fw);
+    a.el.rotation.x = -0.9 * Math.sin(f * Math.PI * 2) * fw;
+  });
+  const dk = Math.sin(t * 7.5 + k.o.off * 3);
+  [p.LL, p.RL].forEach((l, i) => {
+    const fl = Math.sin(t * 11 + i * Math.PI + k.o.off);
+    l.hip.rotation.x = 0.32 * dk * dw + 0.28 * fl * fw;
+    l.kn.rotation.x = -(0.55 * Math.max(0, Math.sin(t * 7.5 + 1.2 + k.o.off * 3)) * dw + 0.4 * Math.max(0, Math.sin(t * 11 + i * Math.PI + 0.7 + k.o.off)) * fw);
+    l.an.rotation.x = -0.25;
+    l.hip.rotation.z = (i ? 1 : -1) * 0.03;
+  });
+  p.body.rotation.x = 0.07 * Math.sin(t * 7.5 - 1 + k.o.off * 3) * dw;
+  p.body.rotation.y = 0.38 * Math.sin(ph * Math.PI * 2) * fw;
+  p.headJ.rotation.x = -0.15 * fw;
+}
+
+function init(){
+  R = new THREE.WebGLRenderer({ antialias:true, powerPreference:'low-power' });
+  R.setPixelRatio(Math.min(devicePixelRatio, 2));
+  scene = new THREE.Scene(); scene.background = fogCol; scene.fog = new THREE.FogExp2(fogCol, DENS);
+  cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  scene.add(new THREE.HemisphereLight(0xd6f2ff, 0x0a3c78, 2.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(2, 10, 6); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x8fd6ff, 0.9); fill.position.set(0, -3, 9); scene.add(fill);
+
+  const common = { uTime:{ value:0 }, uFog:{ value:fogCol }, uDen:{ value:DENS } };
+  floorMat = new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:FLOOR_FS, uniforms:{ ...common,
+    uA:{ value:new THREE.Color('#0d5fb5') }, uB:{ value:new THREE.Color('#1f86d6') }, uC:{ value:new THREE.Color('#5cb8ee') },
+    uG:{ value:new THREE.Color('#9fd2f4') }, uLane:{ value:new THREE.Color('#0a2c6b') } } });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), floorMat); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+  surfMat = new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:SURF_FS, side:THREE.DoubleSide, uniforms:{
+    uTime:{ value:0 }, uFog:{ value:fogCol }, uDen:{ value:DENS },
+    uTop:{ value:new THREE.Color('#a6e8ff') }, uDeep:{ value:new THREE.Color('#2b92de') }, uS:{ value:splash } } });
+  const surf = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), surfMat); surf.rotation.x = Math.PI / 2; surf.position.y = SURF; scene.add(surf);
+
+  for (let i = 0; i < 7; i++) {
+    const m = new THREE.ShaderMaterial({ vertexShader:VS, fragmentShader:RAY_FS, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+      uniforms:{ uTime:{ value:0 }, uSeed:{ value:Math.random() } } });
+    const ray = new THREE.Mesh(new THREE.PlaneGeometry(rnd(0.8, 1.8), 10), m);
+    ray.position.set(rnd(-7, 7), SURF - 5, rnd(-9, 1)); ray.rotation.z = rnd(0.15, 0.35);
+    ray.userData.ray = true; scene.add(ray);
+  }
+
+  const shTex = (() => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv);
+  })();
+  KIDS.forEach(o => {
+    const g = makeKid(o); scene.add(g);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.8), new THREE.MeshBasicMaterial({ color:0x021a3d, alphaMap:shTex, transparent:true, depthWrite:false, opacity:0 }));
+    shadow.position.y = 0.03; scene.add(shadow); g.userData.shadow = shadow;
+    const c = new THREE.CubicBezierCurve3(
+      new THREE.Vector3(o.x, SURF + 1.6, o.z), new THREE.Vector3(o.x * 1.05, SURF - 2.0, o.z + 0.8),
+      new THREE.Vector3(o.x * 1.1, 2.4, o.z + 4.0), new THREE.Vector3(o.ex, 3.6, o.z + 11.5));
+    kids.push({ g, o, c, prevY:99, acc:0, si:kids.length });
+  });
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(P.pos, 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(P.size, 1));
+  geo.setAttribute('aAlpha', new THREE.BufferAttribute(P.alpha, 1));
+  pts = new THREE.Points(geo, new THREE.ShaderMaterial({ vertexShader:PT_VS, fragmentShader:PT_FS, transparent:true, depthWrite:false, uniforms:{ uPR:{ value:R.getPixelRatio() } } }));
+  pts.frustumCulled = false; scene.add(pts);
+
+  ro = new ResizeObserver(size);
+}
+
+function updateKids(dt){
+  for (const k of kids) {
+    const t = ((time - k.o.off) % CYCLE + CYCLE) % CYCLE;
+    const u = t / DIVE;
+    const shadow = k.g.userData.shadow;
+    if (u > 1) { k.g.visible = false; shadow.visible = false; k.prevY = 99; continue; }
+    k.g.visible = true; shadow.visible = true;
+    const e = 1 - Math.pow(1 - u, 1.35);
+    const pos = k.c.getPoint(e), tan = k.c.getTangent(e).normalize();
+    k.g.position.copy(pos);
+    /* Orient: head along the path, back turned toward the surface (falls back cleanly when vertical) */
+    _z.copy(UP).addScaledVector(tan, -tan.dot(UP));
+    if (_z.lengthSq() < 1e-4) _z.set(0, 0, -1).addScaledVector(tan, -tan.z);
+    _z.normalize(); _x.crossVectors(tan, _z).normalize();
+    _m.makeBasis(_x, tan, _z); k.g.quaternion.setFromRotationMatrix(_m);
+    poseKid(k, u, time);
+    /* Soft contact shadow on the pool floor, fading with depth */
+    shadow.position.set(pos.x + 0.25, 0.03, pos.z);
+    shadow.rotation.set(-Math.PI / 2, 0, Math.atan2(-tan.z, tan.x));
+    shadow.material.opacity = 0.42 * Math.max(0, Math.min(1, 1 - (pos.y - 0.6) / 5.2)) * Math.min(1, u * 6);
+    if (k.prevY > SURF && pos.y <= SURF) {
+      splash[k.si].set(pos.x, pos.z, 1);
+      for (let i = 0; i < 90; i++) emit(pos.x + rnd(-0.45, 0.45), SURF - rnd(0.05, 0.9), pos.z + rnd(-0.45, 0.45), rnd(-1.4, 1.4), rnd(-2.6, -0.2), rnd(-1, 1.6), rnd(0.6, 1.6), rnd(0.1, 0.32), 1);
+    }
+    k.prevY = pos.y;
+    if (pos.y < SURF) {
+      /* air dragged down with the body right after entry, then small bubbles off hands, feet and nose */
+      if (u < 0.2) {
+        k.acc += dt * 90;
+        while (k.acc > 1) { k.acc--;
+          const back = tan.clone().multiplyScalar(-rnd(-0.3, 1.6));
+          emit(pos.x + back.x + rnd(-0.18, 0.18), pos.y + back.y, pos.z + back.z + rnd(-0.18, 0.18), rnd(-0.2, 0.2), rnd(0.3, 1.0), rnd(-0.2, 0.2), rnd(1.2, 3), rnd(0.06, 0.22), 0);
+        }
+      } else {
+        const p = k.g.userData;
+        k.acc += dt * 26;
+        while (k.acc > 1) { k.acc--;
+          const src = [p.L.hand, p.R.hand, p.LL.foot, p.RL.foot][Math.floor(Math.random() * 4)];
+          src.getWorldPosition(_v);
+          emit(_v.x + rnd(-0.05, 0.05), _v.y, _v.z + rnd(-0.05, 0.05), rnd(-0.1, 0.1), rnd(0.2, 0.6), rnd(-0.1, 0.1), rnd(1.2, 2.6), rnd(0.04, 0.12), 0);
+        }
+        if (Math.random() < dt * 0.9) { p.headJ.getWorldPosition(_v);
+          for (let i = 0; i < 7; i++) emit(_v.x + rnd(-0.06, 0.06), _v.y + rnd(0, 0.1), _v.z + rnd(-0.06, 0.06), rnd(-0.15, 0.15), rnd(0.5, 1.1), rnd(-0.15, 0.15), rnd(1.8, 3), rnd(0.07, 0.18), 0); }
+      }
+    }
+  }
+  for (const s of splash) s.z = Math.max(0, s.z - 0.55 * dt);
+}
+
+function frame(now){
+  raf = requestAnimationFrame(frame);
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (reduce) dt *= 0.35;
+  time += dt;
+  floorMat.uniforms.uTime.value = time; surfMat.uniforms.uTime.value = time;
+  scene.children.forEach(c => { if (c.userData.ray) c.material.uniforms.uTime.value = time; });
+  if (Math.random() < dt * 6) emit(rnd(-7, 7), 0.1, rnd(-10, 4), 0, rnd(0.2, 0.5), 0, rnd(4, 8), rnd(0.05, 0.12), 0);
+  updateKids(dt); updateParticles(dt);
+  if (!reduce) { cam.position.set(Math.sin(time * 0.18) * 0.35, 1.5 + Math.sin(time * 0.23) * 0.1, 10); }
+  else cam.position.set(0, 1.5, 10);
+  cam.lookAt(0, 3.1, 0);
+  cam.updateMatrixWorld();
+  KU.uTime.value = time;
+  KU.uViewUp.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
+  R.render(scene, cam);
+}
+function size(){
+  if (!host) return;
+  const w = host.clientWidth || 1, h = host.clientHeight || 1;
+  R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 0.85 ? 62 : 52; cam.updateProjectionMatrix();
+  pts.material.uniforms.uPR.value = R.getPixelRatio();
+}
+function start(){ if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+function stop(){ running = false; cancelAnimationFrame(raf); }
+
+window.Hero = {
+  mount(el){
+    if (failed) return;
+    try { if (!R) init(); } catch (err) { failed = true; console.warn('3D hero unavailable, using fallback', err); return; }
+    host = el; el.prepend(R.domElement);
+    ro.disconnect(); ro.observe(el); size(); start();
+  },
+  pause: stop,
+};
+window.dispatchEvent(new Event('hero-ready'));
+</script>
+</body>
+</html>
